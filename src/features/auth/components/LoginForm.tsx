@@ -16,8 +16,6 @@ interface Props {
   onClose: () => void;
 }
 
-console.log(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
-
 function decodeJwt(token: string) {
   try { return JSON.parse(atob(token.split(".")[1])); }
   catch { return null; }
@@ -45,20 +43,14 @@ export default function LoginForm({ setStep, setEmail, onClose }: Props) {
       setLoading(true);
       const res = await loginUser({ email, password });
 
-      console.log("✅ LOGIN RES:", res);
-      console.log("🔑 TOKEN:", res.token?.slice(0, 30));
-
       // ✅ Decode JWT to get user info (API only returns token, no user object)
       const decoded = decodeJwt(res.token);
-      console.log("🔓 DECODED:", decoded);
 
       const user = {
         id: decoded?.userId || null,
         name: decoded?.name || email.split("@")[0],
         email: decoded?.email || email,
       };
-
-      console.log("👤 USER TO SAVE:", user);
 
       // ✅ This saves to Zustand + localStorage "auth-storage" + cookie
       setUser(user);
@@ -157,8 +149,6 @@ export default function LoginForm({ setStep, setEmail, onClose }: Props) {
             text="continue_with"
             onSuccess={async (credentialResponse) => {
               try {
-                console.log("Google Response:", credentialResponse);
-
                 if (!credentialResponse.credential) {
                   throw new Error("Google did not return credential");
                 }
@@ -166,8 +156,6 @@ export default function LoginForm({ setStep, setEmail, onClose }: Props) {
                 const res = await googleLogin(
                   credentialResponse.credential
                 );
-
-                console.log("Backend Response:", res);
 
                 setUser(res.user);
 
@@ -181,7 +169,6 @@ export default function LoginForm({ setStep, setEmail, onClose }: Props) {
                 }, 800);
 
               } catch (err: any) {
-                console.error(err);
                 showToast(
                   err.message || "Google Login Failed",
                   "error"
@@ -189,7 +176,6 @@ export default function LoginForm({ setStep, setEmail, onClose }: Props) {
               }
             }}
             onError={() => {
-              console.log("Google Login Failed");
               showToast("Google Login Failed", "error");
             }}
           />

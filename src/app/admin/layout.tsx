@@ -110,11 +110,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const handleLogout = async () => {
     try {
       await adminLogout();
-
-      logoutAdmin();     
-      router.replace("/admin/login");
     } catch (err) {
-      console.error(err);
+      console.error("Admin logout failed:", err);
+    } finally {
+      logoutAdmin();
+      router.replace("/admin/login");
     }
   };
 

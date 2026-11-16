@@ -1,3 +1,5 @@
+import { authFetch } from "../../admin/api/authFetch";
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL!;
 
 export const donate = async (data: any) => {
@@ -73,7 +75,7 @@ export const getPlatformSettings = async () => {
 //update platform settings
 export const updatePlatformSettings =
   async (data: any) => {
-    const res = await fetch(
+    const res = await authFetch(
       `${BASE_URL}/api/platform-settings`,
       {
         method: "PUT",

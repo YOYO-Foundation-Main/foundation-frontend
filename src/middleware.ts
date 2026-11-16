@@ -51,20 +51,8 @@
 
 
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
 
-export function middleware(request: NextRequest) {
-  const adminAccessToken = request.cookies.get("adminAccessToken");
-
-  console.log("==== ADMIN MIDDLEWARE ====");
-  console.log("PATH:", request.nextUrl.pathname);
-  console.log("ADMIN COOKIE:", adminAccessToken?.value);
-  console.log("ALL COOKIES:", request.cookies.getAll());
-  console.log(
-    "ADMIN ACCESS:",
-    request.cookies.get("adminAccessToken")
-  );
-
+export function middleware() {
   return NextResponse.next();
 }
 

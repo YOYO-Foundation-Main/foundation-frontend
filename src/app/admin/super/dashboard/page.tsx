@@ -77,7 +77,7 @@ export default function SuperFinanceDashboard() {
           <p className="text-sm text-gray-500 mt-1">Real-time snapshot of platform-wide financial activity.</p>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-green-50 text-green-700 border border-green-200 px-3 py-1.5 rounded-full self-start sm:self-auto">
-          <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-green-800 animate-pulse" />
           Live Data
         </span>
       </div>

@@ -79,7 +79,6 @@ export const uploadProfileImage = async (file: File) => {
   });
 
   const result = await res.json();
-  console.log("📡 [PROFILE IMAGE]:", res.status, result);
 
   if (!res.ok) throw new Error(result.message || "Failed to upload profile image");
 

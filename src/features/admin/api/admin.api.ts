@@ -1,106 +1,6 @@
+import { authFetch } from "./authFetch";
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
-// =====================================================
-// CENTRAL AUTH FETCH
-// Automatically refreshes expired access token once.
-// Uses a single shared refresh request for concurrent 401s.
-// =====================================================
-
-let refreshPromise: Promise<boolean> | null = null;
-
-const refreshAccessToken = async (): Promise<boolean> => {
-  if (!refreshPromise) {
-    refreshPromise = (async () => {
-      try {
-        // IMPORTANT: native fetch, NOT authFetch
-        const response = await fetch(
-          `${BASE_URL}/api/auth/admin-refresh`,
-          {
-            method: "POST",
-            credentials: "include",
-          }
-        );
-
-        if (!response.ok) {
-          console.error(
-            "❌ [AUTH REFRESH FAILED]:",
-            response.status
-          );
-
-          return false;
-        }
-
-        console.log("✅ [AUTH REFRESH SUCCESS]");
-
-        return true;
-      } catch (error) {
-        console.error(
-          "❌ [AUTH REFRESH ERROR]:",
-          error
-        );
-
-        return false;
-      }
-    })().finally(() => {
-      refreshPromise = null;
-    });
-  }
-
-  return refreshPromise;
-};
-
-const authFetch = async (
-  input: RequestInfo | URL,
-  init: RequestInit = {}
-): Promise<Response> => {
-  const requestInit: RequestInit = {
-    ...init,
-    credentials: "include",
-  };
-
-  // IMPORTANT: native fetch, NOT authFetch
-  let response = await fetch(input, requestInit);
-
-  // Everything except 401 passes through normally.
-  if (response.status !== 401) {
-    return response;
-  }
-
-  const url = String(input);
-
-  // Never refresh login, logout, or refresh requests.
-  if (
-    url.includes("/api/admin/login") ||
-    url.includes("/api/auth/logout") ||
-    url.includes("/api/auth/admin-refresh")
-  ) {
-    return response;
-  }
-
-  console.warn(
-    "⚠️ [AUTH 401] Access token expired. Refreshing..."
-  );
-
-  const refreshed = await refreshAccessToken();
-
-  if (!refreshed) {
-    console.error(
-      "❌ [AUTH] Unable to refresh access token"
-    );
-
-    return response;
-  }
-
-  console.log(
-    "🔄 [AUTH] Retrying original request..."
-  );
-
-  // IMPORTANT: native fetch, NOT authFetch
-  response = await fetch(input, requestInit);
-
-  return response;
-};
-
 
 // ================= ADMIN LOGIN =================
 export const adminLogin = async (data: { email: string; password: string }) => {
@@ -128,7 +28,7 @@ export const adminLogin = async (data: { email: string; password: string }) => {
 
 //admin logout
 export const adminLogout = async () => {
-  const res = await authFetch(`${BASE_URL}/api/auth/logout`, {
+  const res = await authFetch(`${BASE_URL}/api/auth/admin-refresh/logout`, {
     method: "POST",
     credentials: "include",
   });
@@ -146,16 +46,12 @@ export const adminLogout = async () => {
 // GET /api/admin/dashboard
 // { totalUsers, totalCampaigns, activeCampaigns, pendingCampaigns, totalDonors, totalAmount }
 export const adminGetDashboard = async () => {
-  console.log("📤 [ADMIN DASHBOARD]");
-
   const res = await authFetch(`${BASE_URL}/api/admin/dashboard`, {
     credentials: "include",
     cache: "no-store",
   });
 
   const result = await res.json();
-  console.log("📡 [ADMIN DASHBOARD STATUS]:", res.status);
-  console.log("📥 [ADMIN DASHBOARD RESPONSE]:", result);
 
   if (!res.ok) throw new Error(result.message || "Failed to fetch dashboard");
   return result;

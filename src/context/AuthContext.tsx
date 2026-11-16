@@ -23,8 +23,6 @@ export const AuthProvider = ({ children }: any) => {
   useEffect(() => {
     const storedToken = localStorage.getItem("token");
 
-    console.log("🔄 Checking localStorage:", storedToken);
-
     if (storedToken) {
       setToken(storedToken);
 

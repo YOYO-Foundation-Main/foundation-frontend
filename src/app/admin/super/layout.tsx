@@ -127,13 +127,12 @@ export default function SuperAdminLayout({
   // };
   const handleLogout = async () => {
     try {
-      await adminLogout();      // backend logout
-
-      logoutAdmin();            // clear zustand
-
-      router.replace("/admin/login");
+      await adminLogout();
     } catch (err) {
-      console.error(err);
+      console.error("Admin logout failed:", err);
+    } finally {
+      logoutAdmin();
+      router.replace("/admin/login");
     }
   };
 

@@ -283,8 +283,6 @@ export const addNgoDraftBank = async (
 
   const result = await res.json();
 
-  console.log("BANK API RESPONSE:", result);
-
   if (!res.ok) {
     throw new Error(result.message || "Failed to save bank details");
   }

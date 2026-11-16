@@ -9,15 +9,10 @@ export default function useAuth() {
   // ================= SEND OTP =================
   const sendLoginOtp = async (email: string) => {
     try {
-      console.log("📤 [HOOK] Sending OTP:", email);
-
       const res = await sendOtp(email);
-
-      console.log("✅ [HOOK] OTP Sent:", res);
 
       return res;
     } catch (err: any) {
-      console.error("❌ [HOOK] Send OTP Error:", err.message);
       throw err;
     }
   };
@@ -25,11 +20,7 @@ export default function useAuth() {
   // ================= VERIFY OTP =================
   const verifyLoginOtp = async (email: string, otp: string) => {
     try {
-      console.log("📤 [HOOK] Verifying OTP:", otp);
-
       const res = await verifyOtp(email, otp);
-
-      console.log("✅ [HOOK] OTP Verified:", res);
 
       if (res?.user && res?.token) {
         setUser(res.user);
@@ -37,7 +28,6 @@ export default function useAuth() {
 
       return res;
     } catch (err: any) {
-      console.error("❌ [HOOK] Verify OTP Error:", err.message);
       throw err;
     }
   };
