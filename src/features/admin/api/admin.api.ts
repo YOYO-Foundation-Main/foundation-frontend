@@ -1,5 +1,7 @@
 import { authFetch } from "./authFetch";
 
+import type { Campaign, CampaignResponse } from "../../campaigns/types/campaign.types";
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // ================= ADMIN LOGIN =================
@@ -160,13 +162,12 @@ export const adminToggleCauseStatus = async (id: number) => {
 // };
 export const adminGetCampaigns = async (
   page = 1,
-  limit = 10
-) => {
+  limit = 10,
+  signal?: AbortSignal
+): Promise<CampaignResponse> => {
   const res = await authFetch(
     `${BASE_URL}/api/campaigns/admin?page=${page}&limit=${limit}`,
-    {
-      credentials: "include",
-    }
+    { signal }
   );
 
   if (!res.ok) {
@@ -174,6 +175,21 @@ export const adminGetCampaigns = async (
   }
 
   return res.json();
+};
+
+export const adminGetAllCampaigns = async (signal?: AbortSignal): Promise<Campaign[]> => {
+  const batchSize = 50;
+  const firstPage = await adminGetCampaigns(1, batchSize, signal);
+  const campaigns = new Map(firstPage.campaigns.map((campaign) => [campaign.id, campaign]));
+
+  for (let page = 2; page <= firstPage.totalPages; page++) {
+    const result = await adminGetCampaigns(page, batchSize, signal);
+    for (const campaign of result.campaigns) {
+      campaigns.set(campaign.id, campaign);
+    }
+  }
+
+  return Array.from(campaigns.values());
 };
 
 export const adminCreateCampaign = async (data: FormData) => {

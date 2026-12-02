@@ -243,7 +243,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* MAIN */}
-      <main className="flex-1 min-h-screen w-full lg:ml-[220px]">
+      <main className="min-h-screen min-w-0 flex-1 lg:ml-[220px]">
 
         {/* Top bar */}
         <div className="h-14 bg-white border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30">

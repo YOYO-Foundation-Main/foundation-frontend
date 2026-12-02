@@ -1,8 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { FiSearch, FiX, FiClock, FiShare2, FiMapPin, FiPlus, FiEdit2, FiTrash2, FiPackage } from "react-icons/fi";
-import { HiOutlineAdjustmentsHorizontal } from "react-icons/hi2";
-import { adminGetCampaigns, adminDeleteCampaign, adminUpdateCampaign, adminUpdateCampaignStatus, adminUpdateFeaturedStatus } from "@/features/admin/api/admin.api";
+import { adminGetAllCampaigns, adminDeleteCampaign, adminUpdateCampaignStatus, adminUpdateFeaturedStatus } from "@/features/admin/api/admin.api";
 import { Campaign } from "@/features/campaigns/types/campaign.types";
 import CreateCampaignModal from "../CreateCampaignModal";
 import EditCampaignModal from "../EditCampaignModal";
@@ -95,13 +94,16 @@ function mapStatus(campaign: Campaign): { label: string; color: string } {
 
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
+const PAGE_SIZE = 10;
+
 export default function AdminCampaignsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [listVersion, setListVersion] = useState(0);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState("All");
-  const [selected, setSelected] = useState<Campaign | null>(null);
-  // const [perPage, setPerPage] = useState(10);
+  const [selectedId, setSelectedId] = useState<number | null>();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingCampaign, setPendingCampaign] = useState<Campaign | null>(null);
 
@@ -115,67 +117,33 @@ export default function AdminCampaignsPage() {
   const [statusLoading, setStatusLoading] = useState<number | null>(null);
   const [toast, setToast] = useState({ msg: "", type: "" });
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCampaigns, setTotalCampaigns] = useState(0);
+  const refreshCampaigns = () => setListVersion((version) => version + 1);
   const showToast = (msg: string, type: "success" | "error") => {
     setToast({ msg, type });
     setTimeout(() => setToast({ msg: "", type: "" }), 3000);
   };
 
-  // const fetchCampaigns = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const data = await adminGetCampaigns();
-  //     const list: Campaign[] = data?.campaigns || data || [];
-  //     setCampaigns(list);
-  //     if (list.length > 0 && !selected) setSelected(list[0]);
-  //   } catch (err) {
-  //     console.error("❌ Campaigns fetch error:", err);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  const fetchCampaigns = async (pageNumber = page) => {
-    try {
-      setLoading(true);
-
-      const data = await adminGetCampaigns(pageNumber, 10);
-
-      // const list = data.campaigns || [];
-      const list: Campaign[] = data.campaigns || [];
-
-      setCampaigns(list);
-
-      setPage(data.page);
-
-      setTotalPages(data.totalPages);
-
-      setTotalCampaigns(data.total);
-
-      // ✅ IMPORTANT FIX
-      if (selected) {
-        const updatedSelected = list.find(
-          (c) => c.id === selected.id
-        );
-
-        if (updatedSelected) {
-          setSelected(updatedSelected);
-        }
-      } else if (list.length > 0) {
-        setSelected(list[0]);
-      }
-
-    } catch (err) {
-      console.error("❌ Campaigns fetch error:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchCampaigns(page);
-  }, [page]);
+    const controller = new AbortController();
+
+    async function fetchCampaigns() {
+      try {
+        setLoading(true);
+        setLoadError(false);
+        const list = await adminGetAllCampaigns(controller.signal);
+        if (!controller.signal.aborted) setCampaigns(list);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error("Failed to fetch campaigns:", error);
+        setLoadError(true);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void fetchCampaigns();
+    return () => controller.abort();
+  }, [listVersion]);
 
   const handleStatusToggle = async (campaign: Campaign) => {
     const newStatus = campaign.status?.toUpperCase() === "APPROVED" ? "PENDING" : "APPROVED";
@@ -185,9 +153,6 @@ export default function AdminCampaignsPage() {
       setCampaigns((prev) =>
         prev.map((c) => c.id === campaign.id ? { ...c, status: newStatus } : c)
       );
-      if (selected?.id === campaign.id) {
-        setSelected({ ...campaign, status: newStatus });
-      }
       showToast(`✅ Status changed to ${newStatus === "APPROVED" ? "Active" : "Pending"}`, "success");
     } catch (err: any) {
       showToast(err.message || "Failed to update status", "error");
@@ -211,10 +176,6 @@ export default function AdminCampaignsPage() {
         )
       );
 
-      if (selected?.id === campaign.id) {
-        setSelected({ ...campaign, isFeatured: !campaign.isFeatured });
-      }
-
       showToast(
         campaign.isFeatured
           ? "Removed from featured"
@@ -234,19 +195,11 @@ export default function AdminCampaignsPage() {
     if (!selected) return;
     await adminDeleteCampaign(selected.id);
     setCampaigns((prev) => prev.filter((c) => c.id !== selected.id));
-    setSelected(null);
+    setSelectedId(null);
     setShowDelete(false);
     showToast("✅ Campaign deleted", "success");
   };
 
-  // const counts = {
-  //   All: campaigns.length,
-  //   Active: campaigns.filter((c) => c.status?.toUpperCase() === "APPROVED").length,
-  //   Pending: campaigns.filter((c) => c.status?.toUpperCase() === "PENDING").length,
-  //   Draft: campaigns.filter((c) => c.status?.toUpperCase() === "DRAFT").length,
-  //   Completed: campaigns.filter((c) => c.status?.toUpperCase() === "COMPLETED").length,
-  //   Featured: campaigns.filter((c) => c.isFeatured).length,
-  // };
   const counts = {
     All: campaigns.length,
     Active: campaigns.filter(
@@ -274,14 +227,8 @@ export default function AdminCampaignsPage() {
     ).length,
   };
 
+  const query = search.trim().toLowerCase();
   const filtered = campaigns.filter((c) => {
-    // const tabMatch =
-    //   activeTab === "All" ||
-    //   (activeTab === "Active" && c.status?.toUpperCase() === "APPROVED") ||
-    //   (activeTab === "Pending" && c.status?.toUpperCase() === "PENDING") ||
-    //   (activeTab === "Draft" && c.status?.toUpperCase() === "DRAFT") ||
-    //   (activeTab === "Completed" && c.status?.toUpperCase() === "COMPLETED") ||
-    //   (activeTab === "Featured" && c.isFeatured);
     const tabMatch =
       activeTab === "All"  ||
 
@@ -309,12 +256,21 @@ export default function AdminCampaignsPage() {
         !c.isActive);
 
     const searchMatch =
-      c.title.toLowerCase().includes(search.toLowerCase()) ||
-      c.cause?.name?.toLowerCase().includes(search.toLowerCase()) ||
-      c.location?.toLowerCase().includes(search.toLowerCase());
+      !query ||
+      c.title.toLowerCase().includes(query) ||
+      c.cause?.name?.toLowerCase().includes(query) ||
+      c.location?.toLowerCase().includes(query);
 
     return tabMatch && searchMatch;
   });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const offset = (currentPage - 1) * PAGE_SIZE;
+  const visibleCampaigns = filtered.slice(offset, offset + PAGE_SIZE);
+  const selected = loading || loadError || selectedId === null
+    ? null
+    : visibleCampaigns.find((campaign) => campaign.id === selectedId) ?? visibleCampaigns[0] ?? null;
+
   // Calculate total products value for a campaign
   const getTotalProductsValue = (campaign: Campaign) => {
     if (!campaign.campaignProducts) return 0;
@@ -323,8 +279,8 @@ export default function AdminCampaignsPage() {
 
   return (
     <>
-      <CreateCampaignModal isOpen={showCreate} onClose={() => setShowCreate(false)} onSuccess={fetchCampaigns} />
-      <EditCampaignModal isOpen={showEdit} campaign={selected} onClose={() => setShowEdit(false)} onSuccess={fetchCampaigns} />
+      <CreateCampaignModal isOpen={showCreate} onClose={() => setShowCreate(false)} onSuccess={refreshCampaigns} />
+      <EditCampaignModal isOpen={showEdit} campaign={selected} onClose={() => setShowEdit(false)} onSuccess={refreshCampaigns} />
       <DeleteConfirmModal
         isOpen={showDelete}
         title={selected?.title || ""}
@@ -339,7 +295,7 @@ export default function AdminCampaignsPage() {
         </div>
       )}
 
-      <div className="flex gap-5 min-h-full">
+      <div className="flex min-h-full flex-col gap-5 xl:flex-row">
 
         {/* ── LEFT ── */}
         <div className="flex-1 min-w-0">
@@ -359,7 +315,10 @@ export default function AdminCampaignsPage() {
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-xl p-1 flex-wrap">
               {(["All", "Active", "Pending", "Draft", "Completed", "Featured", "Archived",] as const).map((tab) => (
-                <button key={tab} onClick={() => setActiveTab(tab)}
+                <button key={tab} onClick={() => {
+                    setActiveTab(tab);
+                    setPage(1);
+                  }}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${activeTab === tab ? "bg-[#E7000B] text-white" : "text-gray-500 hover:text-gray-700"
                     }`}
                 >
@@ -374,20 +333,30 @@ export default function AdminCampaignsPage() {
 
             <div className="flex-1 relative min-w-[160px]">
               <FiSearch size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search for campaign"
+              <input value={search} onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }} placeholder="Search for campaign"
                 className="w-full bg-white border border-gray-200 rounded-xl pl-9 pr-4 py-2 text-xs outline-none focus:border-blue-400 placeholder:text-gray-400" />
             </div>
 
-            {/* <button className="w-9 h-9 flex items-center justify-center bg-white border border-gray-200 rounded-xl text-gray-500 hover:bg-gray-50 transition">
-              <HiOutlineAdjustmentsHorizontal size={16} />
-            </button> */}
           </div>
 
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
             {loading && <div className="p-8 text-center text-sm text-gray-400">Loading campaigns...</div>}
-            {!loading && filtered.length === 0 && <div className="p-8 text-center text-sm text-gray-400">No campaigns found</div>}
+            {!loading && loadError && (
+              <div className="p-8 text-center text-sm text-gray-600" role="alert">
+                Unable to load campaigns.{" "}
+                <button type="button" onClick={refreshCampaigns} className="font-semibold text-red-600 underline">
+                  Retry
+                </button>
+              </div>
+            )}
+            {!loading && !loadError && filtered.length === 0 && (
+              <div className="p-8 text-center text-sm text-gray-400">No campaigns found</div>
+            )}
 
-            {!loading && filtered.slice(0,).map((c) => {
+            {!loading && !loadError && visibleCampaigns.map((c) => {
               const progress = getProgress(c.raisedAmount, c.goalAmount);
               const daysLeft = getDaysLeft(c.endDate);
               const { label, color } = mapStatus(c);
@@ -395,7 +364,7 @@ export default function AdminCampaignsPage() {
               const productCount = c.campaignProducts?.length || 0;
 
               return (
-                <div key={c.id} onClick={() => setSelected(c)}
+                <div key={c.id} onClick={() => setSelectedId(c.id)}
                   className={`flex items-center gap-4 px-5 py-4 cursor-pointer transition border-b border-gray-50 last:border-0 ${isSelected ? "bg-blue-50/60" : "hover:bg-gray-50"
                     }`}
                 >
@@ -502,14 +471,14 @@ export default function AdminCampaignsPage() {
 
                   <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                     <button
-                      onClick={() => { setSelected(c); setShowEdit(true); }}
+                      onClick={() => { setSelectedId(c.id); setShowEdit(true); }}
                       className="w-7 h-7 flex items-center justify-center rounded-lg bg-blue-50 text-blue-500 hover:bg-blue-100 transition"
                       title="Edit"
                     >
                       <FiEdit2 size={12} />
                     </button>
                     <button
-                      onClick={() => { setSelected(c); setShowDelete(true); }}
+                      onClick={() => { setSelectedId(c.id); setShowDelete(true); }}
                       className="w-7 h-7 flex items-center justify-center rounded-lg bg-red-50 text-red-400 hover:bg-red-100 transition"
                       title="Delete"
                     >
@@ -521,138 +490,91 @@ export default function AdminCampaignsPage() {
             })}
           </div>
 
-          {/* <div className="flex items-center justify-between mt-4">
-            <div className="flex items-center gap-2 text-xs text-gray-500">
-              <span>Show</span>
+          {!loading && !loadError && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+              <p className="text-sm text-gray-500" aria-live="polite">
+                Showing {filtered.length ? offset + 1 : 0} – {offset + visibleCampaigns.length} of {filtered.length} {filtered.length === 1 ? "result" : "results"}
+              </p>
 
-              <span>of {filtered.length} results</span>
+              {totalPages > 1 && (
+                <nav aria-label="Campaign pages" className="flex flex-wrap items-center gap-1">
+
+                  {/* Previous */}
+                  <button
+                    type="button"
+                    disabled={currentPage === 1}
+                    onClick={() => setPage(currentPage - 1)}
+                    className={`flex items-center justify-center h-9 px-3 rounded-lg border text-sm transition ${currentPage === 1
+                      ? "border-gray-100 text-gray-300 cursor-not-allowed"
+                      : "border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      }`}
+                  >
+                    Previous
+                  </button>
+
+                  {/* Page numbers */}
+                  {Array.from(
+                    { length: totalPages },
+                    (_, index) => index + 1
+                  )
+                    .filter((pageNumber) => {
+                      return (
+                        pageNumber === 1 ||
+                        pageNumber === totalPages ||
+                        Math.abs(pageNumber - currentPage) <= 1
+                      );
+                    })
+                    .map((pageNumber, index, visiblePages) => {
+                      const previousPage = visiblePages[index - 1];
+
+                      return (
+                        <div
+                          key={pageNumber}
+                          className="flex items-center gap-1"
+                        >
+                          {previousPage &&
+                            pageNumber - previousPage > 1 && (
+                              <span className="flex items-center justify-center w-9 h-9 text-sm text-gray-400">
+                                ...
+                              </span>
+                            )}
+
+                          <button
+                            type="button"
+                            onClick={() => setPage(pageNumber)}
+                            aria-current={currentPage === pageNumber ? "page" : undefined}
+                            className={`flex items-center justify-center w-9 h-9 rounded-lg text-sm font-medium transition ${currentPage === pageNumber
+                              ? "bg-gray-900 text-white shadow-sm"
+                              : "text-gray-600 hover:bg-gray-100"
+                              }`}
+                          >
+                            {pageNumber}
+                          </button>
+                        </div>
+                      );
+                    })}
+
+                  {/* Next */}
+                  <button
+                    type="button"
+                    disabled={currentPage === totalPages}
+                    onClick={() => setPage(currentPage + 1)}
+                    className={`flex items-center justify-center h-9 px-3 rounded-lg border text-sm transition ${currentPage === totalPages
+                      ? "border-gray-100 text-gray-300 cursor-not-allowed"
+                      : "border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      }`}
+                  >
+                    Next
+                  </button>
+                </nav>
+              )}
             </div>
-            <div className="flex items-center gap-1">
-              <button
-                disabled={page === 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                Previous
-              </button>
-
-              <button
-                disabled={page === totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </button>
-            </div>
-          </div> */}
-
-          {/* =====================================================
-            CAMPAIGN PAGINATION
-          ===================================================== */}
-
-          <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-100">
-
-            {/* Results count */}
-            <div className="text-sm text-gray-500">
-              Showing{" "}
-              <span className="font-medium text-gray-700">
-                {campaigns.length === 0
-                  ? 0
-                  : (page - 1) * 10 + 1}
-              </span>
-              {" "}–{" "}
-              <span className="font-medium text-gray-700">
-                {Math.min(
-                  page * 10,
-                  totalCampaigns
-                )}
-              </span>
-              {" "}of{" "}
-              <span className="font-medium text-gray-700">
-                {totalCampaigns}
-              </span>
-              {" "}results
-            </div>
-
-            {/* Pagination */}
-            <div className="flex items-center gap-1">
-
-              {/* Previous */}
-              <button
-                type="button"
-                disabled={page === 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className={`flex items-center justify-center h-9 px-3 rounded-lg border text-sm transition ${page === 1
-                  ? "border-gray-100 text-gray-300 cursor-not-allowed"
-                  : "border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                  }`}
-              >
-                Previous
-              </button>
-
-              {/* Page numbers */}
-              {Array.from(
-                { length: totalPages },
-                (_, index) => index + 1
-              )
-                .filter((pageNumber) => {
-                  return (
-                    pageNumber === 1 ||
-                    pageNumber === totalPages ||
-                    Math.abs(pageNumber - page) <= 1
-                  );
-                })
-                .map((pageNumber, index, visiblePages) => {
-                  const previousPage = visiblePages[index - 1];
-
-                  return (
-                    <div
-                      key={pageNumber}
-                      className="flex items-center gap-1"
-                    >
-                      {previousPage &&
-                        pageNumber - previousPage > 1 && (
-                          <span className="flex items-center justify-center w-9 h-9 text-sm text-gray-400">
-                            ...
-                          </span>
-                        )}
-
-                      <button
-                        type="button"
-                        onClick={() => setPage(pageNumber)}
-                        className={`flex items-center justify-center w-9 h-9 rounded-lg text-sm font-medium transition ${page === pageNumber
-                          ? "bg-gray-900 text-white shadow-sm"
-                          : "text-gray-600 hover:bg-gray-100"
-                          }`}
-                      >
-                        {pageNumber}
-                      </button>
-                    </div>
-                  );
-                })}
-
-              {/* Next */}
-              <button
-                type="button"
-                disabled={page === totalPages}
-                onClick={() =>
-                  setPage((p) => Math.min(totalPages, p + 1))
-                }
-                className={`flex items-center justify-center h-9 px-3 rounded-lg border text-sm transition ${page === totalPages
-                  ? "border-gray-100 text-gray-300 cursor-not-allowed"
-                  : "border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                  }`}
-              >
-                Next
-              </button>
-
-            </div>
-          </div>
-
-
+          )}
         </div>
 
         {/* ── RIGHT: Detail Panel with Products ── */}
         {selected && (
-          <div className="w-[380px] shrink-0 bg-white rounded-xl border border-gray-200 overflow-y-auto max-h-[calc(100vh-140px)] sticky top-0">
+          <div className="w-full shrink-0 rounded-xl border border-gray-200 bg-white xl:sticky xl:top-0 xl:max-h-[calc(100vh-140px)] xl:w-[380px] xl:overflow-y-auto">
 
             <div className="flex items-center justify-between p-4 border-b border-gray-100 sticky top-0 bg-white z-10">
               <span
@@ -662,7 +584,7 @@ export default function AdminCampaignsPage() {
               </span>
 
               <button
-                onClick={() => setSelected(null)}
+                onClick={() => setSelectedId(null)}
                 className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition"
               >
                 <FiX size={15} />

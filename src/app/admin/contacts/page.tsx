@@ -166,14 +166,14 @@ export default function ContactQueriesPage() {
           <p className="font-semibold text-sm">No queries found</p>
         </div>
       ) : (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {filtered.map((item, idx) => {
             const [bgColor, textColor] = getAvatarColor(item.id);
             return (
               <div
                 key={item.id}
                 onClick={() => openModal(item)}
-                className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-rose-200 transition-all duration-200 cursor-pointer px-5 py-4 flex items-center gap-5"
+                className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-rose-200 transition-all duration-200 cursor-pointer px-3 py-4 flex items-center gap-3 sm:gap-5 sm:px-5"
                 style={{
                   transitionDelay: `${idx * 30}ms`,
                   opacity: animIn ? 1 : 0,
@@ -189,7 +189,7 @@ export default function ContactQueriesPage() {
                 </div>
 
                 {/* Name + email */}
-                <div className="min-w-0 w-44 shrink-0">
+                <div className="min-w-0 flex-1 md:w-44 md:flex-none">
                   <p className="font-bold text-slate-800 text-sm truncate capitalize">
                     {item.firstName} {item.lastName}
                   </p>
@@ -249,20 +249,20 @@ export default function ContactQueriesPage() {
 
             <div className="p-6">
               {/* Header row */}
-              <div className="flex items-start justify-between mb-5">
-                <div className="flex items-center gap-3">
+              <div className="mb-5 flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   {(() => {
                     const [bg, fg] = getAvatarColor(selected.id);
                     return (
                       <div
-                        className="w-12 h-12 rounded-xl flex items-center justify-center text-base font-black shadow"
+                        className="h-12 w-12 shrink-0 rounded-xl flex items-center justify-center text-base font-black shadow"
                         style={{ background: bg, color: fg }}
                       >
                         {getInitials(selected.firstName, selected.lastName)}
                       </div>
                     );
                   })()}
-                  <div>
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
                     <p className="font-black text-slate-800 capitalize">
                       {selected.firstName} {selected.lastName}
                     </p>
@@ -271,7 +271,8 @@ export default function ContactQueriesPage() {
                 </div>
                 <button
                   onClick={closeModal}
-                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition text-slate-500"
+                  aria-label="Close contact details"
+                   className="h-8 w-8 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition text-slate-500"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -290,7 +291,7 @@ export default function ContactQueriesPage() {
               {/* Message */}
               <div className="mb-4">
                 <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1.5">Message</p>
-                <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 text-sm text-slate-700 leading-relaxed">
+                <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 text-sm text-slate-700 leading-relaxed [overflow-wrap:anywhere]">
                   {selected.message}
                 </div>
               </div>
