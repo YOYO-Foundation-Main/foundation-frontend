@@ -215,9 +215,9 @@ export default function AdminLoginPage() {
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest">
                 Password
               </label>
-              <button className="text-xs text-[#D2252B] font-medium hover:opacity-70 transition-opacity">
+              {/* <button className="text-xs text-[#D2252B] font-medium hover:opacity-70 transition-opacity">
                 Forgot password?
-              </button>
+              </button> */}
             </div>
             <div className="relative group">
               <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-[#D2252B] transition-colors duration-200">
