@@ -61,33 +61,33 @@ export default function RevenueTrendPage() {
       </div>
 
       {/* Summary KPI strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {[
           { label: "Gross Donations", value: `₹${fmt(totalDonationAmount)}`, icon: IndianRupee, bg: "bg-red-50", color: "text-red-600" },
           { label: "Total Revenue", value: `₹${fmt(totalRevenue)}`, icon: TrendingUp, bg: "bg-green-50", color: "text-green-600" },
           { label: "Platform Tips", value: `₹${fmt(totalTips)}`, icon: HeartHandshake, bg: "bg-purple-50", color: "text-purple-600" },
           { label: "Total Transactions", value: fmt(totalDonations), icon: BarChart3, bg: "bg-blue-50", color: "text-blue-600" },
         ].map(({ label, value, icon: Icon, bg, color }) => (
-          <div key={label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-3">
+          <div key={label} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:gap-3 sm:p-4">
             <div className={`w-10 h-10 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
               <Icon className={`h-5 w-5 ${color}`} />
             </div>
             <div>
               <p className="text-xs text-gray-400 font-medium leading-tight">{label}</p>
-              <p className="text-lg font-extrabold text-gray-900 leading-tight mt-0.5">{value}</p>
+              <p className="mt-0.5 break-words text-lg font-extrabold leading-tight text-gray-900">{value}</p>
             </div>
           </div>
         ))}
       </div>
 
       {/* Chart card */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-        <div className="flex items-center justify-between mb-6">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-gray-900">Monthly Breakdown</h2>
             <p className="text-xs text-gray-400 mt-0.5">{activeMonths} active months this year</p>
           </div>
-          <div className="flex items-center gap-4 text-xs font-medium text-gray-500">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-gray-500">
             <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-red-500 inline-block" />Donations</span>
             <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-emerald-500 inline-block" />Revenue</span>
             <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-purple-400 inline-block" />Tips</span>
@@ -95,7 +95,7 @@ export default function RevenueTrendPage() {
         </div>
 
         {/* Bar chart */}
-        <div className="flex items-end gap-2 h-48 px-1">
+        <div className="grid h-48 auto-cols-[minmax(2.2rem,1fr)] grid-flow-col items-end gap-2 overflow-x-auto px-1">
           {data.map((item) => {
             const isActive = activeMonth === item.month;
             const isEmpty = item.donationAmount === 0 && item.totalRevenue === 0;
@@ -106,8 +106,11 @@ export default function RevenueTrendPage() {
             return (
               <button
                 key={item.month}
+                type="button"
+                aria-pressed={isActive}
+                aria-controls="revenue-month-details"
                 onClick={() => setActiveMonth(isActive ? null : item.month)}
-                className="flex-1 flex flex-col items-center gap-1 group focus:outline-none"
+                className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-600"
               >
                 <div className="w-full flex items-end justify-center gap-0.5 h-40">
                   {/* Donation bar */}
@@ -136,13 +139,14 @@ export default function RevenueTrendPage() {
       </div>
 
       {/* Selected month detail */}
-      {selected && (
-        <div className="bg-white rounded-2xl border border-red-100 shadow-sm p-5">
+      <div id="revenue-month-details" hidden={!selected} className="rounded-2xl border border-red-100 bg-white p-4 shadow-sm sm:p-5">
+        {selected && (
+          <>
           <div className="flex items-center gap-2 mb-4">
             <span className="text-sm font-bold text-red-600 bg-red-50 px-3 py-1 rounded-full">{selected.month}</span>
             <span className="text-sm font-semibold text-gray-700">Details</span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
             {[
               { label: "Donation Amount", value: `₹${fmt(selected.donationAmount)}`, color: "text-red-600" },
               { label: "Platform Tips", value: `₹${fmt(selected.platformTips)}`, color: "text-purple-600" },
@@ -151,25 +155,29 @@ export default function RevenueTrendPage() {
             ].map(({ label, value, color }) => (
               <div key={label} className="bg-gray-50 rounded-xl p-4">
                 <p className="text-xs text-gray-400 font-medium">{label}</p>
-                <p className={`text-xl font-extrabold mt-1 ${color}`}>{value}</p>
+                <p className={`mt-1 break-words text-base font-extrabold sm:text-xl ${color}`}>{value}</p>
               </div>
             ))}
           </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
       {/* Month cards grid */}
       <div>
         <p className="text-xs font-semibold tracking-widest uppercase text-gray-400 mb-3">All Months</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
           {data.map((item) => {
             const isEmpty = item.donationAmount === 0 && item.donations === 0;
             const isActive = activeMonth === item.month;
             return (
               <button
                 key={item.month}
+                type="button"
+                aria-pressed={isActive}
+                aria-controls="revenue-month-details"
                 onClick={() => setActiveMonth(isActive ? null : item.month)}
-                className={`text-left rounded-2xl border p-4 transition-all duration-150 focus:outline-none ${
+                className={`min-w-0 rounded-2xl border p-3 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 sm:p-4 ${
                   isActive
                     ? "border-red-300 bg-red-50 shadow-md"
                     : isEmpty
@@ -177,7 +185,7 @@ export default function RevenueTrendPage() {
                     : "border-gray-100 bg-white shadow-sm hover:border-red-200 hover:shadow-md"
                 }`}
               >
-                <div className="flex items-center justify-between mb-3">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <span className={`text-sm font-bold ${isActive ? "text-red-600" : isEmpty ? "text-gray-400" : "text-gray-700"}`}>
                     {item.month}
                   </span>

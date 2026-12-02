@@ -1,6 +1,6 @@
 
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -16,6 +16,8 @@ import {
   FiShield,
   FiChevronDown,
   FiTarget,
+  FiMenu,
+  FiX,
 } from "react-icons/fi";
 import { FaRupeeSign, FaHandHoldingHeart } from "react-icons/fa";
 // import { LuBuildingIcon } from "lucide-react";
@@ -49,7 +51,7 @@ const NAV = [
         href: "/admin/super/finance/revenue",
       },
       {
-        label: "Platform Income Trend",
+        label: "Payments & Platform Tips",
         href: "/admin/super/finance/platform",
       },
       {
@@ -95,6 +97,16 @@ export default function SuperAdminLayout({
   const { admin, logoutAdmin } = useAdminStore();
   // console.log("SUPER LAYOUT ADMIN:", admin);
   const [hydrated, setHydrated] = useState(false);
+  const navigationDialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeDrawerOnDesktop = () => {
+      if (desktop.matches) navigationDialog.current?.close();
+    };
+    desktop.addEventListener("change", closeDrawerOnDesktop);
+    return () => desktop.removeEventListener("change", closeDrawerOnDesktop);
+  }, []);
   useEffect(() => {
     setHydrated(true);
   }, []);
@@ -105,7 +117,7 @@ export default function SuperAdminLayout({
 
     NAV.forEach((item) => {
       if (
-        item.children?.some((child) => pathname.startsWith(child.href))
+        item.children?.some((child) => pathname === child.href)
       ) {
         expanded[item.label] = true;
       }
@@ -187,15 +199,13 @@ export default function SuperAdminLayout({
 
   const pageTitle = activeChild?.label ?? activeNav?.label ?? "Super Admin";
 
-  return (
-    <div className="h-screen flex overflow-hidden bg-gray-50">
-      {/* ── Sidebar ── */}
-      <aside className="w-64 shrink-0 flex flex-col h-full overflow-y-auto overflow-x-hidden bg-gray-950 relative">
+  const sidebar = (
+    <>
         {/* Subtle red accent line at top */}
         <div className="h-0.5 w-full bg-gradient-to-r from-red-600 via-red-500 to-transparent" />
 
         {/* Brand / Logo area */}
-        <div className="px-5 py-6 flex items-center gap-3">
+        <div className="flex items-center gap-3 px-5 py-6 pr-13 lg:pr-5">
           <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center shrink-0">
             <FiShield className="text-white" size={16} />
           </div>
@@ -218,7 +228,7 @@ export default function SuperAdminLayout({
         </p>
 
         {/* Nav links */}
-        <nav className="flex-1 px-3 space-y-0.5">
+        <nav aria-label="Super Admin navigation" className="flex-1 px-3 space-y-0.5">
           {NAV.map((item) => {
             // -----------------------------
             // Parent with children
@@ -227,12 +237,14 @@ export default function SuperAdminLayout({
               const expanded = openMenus[item.label];
 
               const parentActive = item.children.some((child) =>
-                pathname.startsWith(child.href)
+                pathname === child.href
               );
 
               return (
                 <div key={item.label}>
                   <button
+                    type="button"
+                    aria-expanded={Boolean(expanded)}
                     onClick={() => toggleMenu(item.label)}
                     className={`w-full group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 ${parentActive
                       ? "bg-red-600 text-white shadow-lg shadow-red-900/40"
@@ -252,10 +264,7 @@ export default function SuperAdminLayout({
                     />
                   </button>
 
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ${expanded ? "max-h-96 mt-1" : "max-h-0"
-                      }`}
-                  >
+                  <div hidden={!expanded} className="mt-1">
                     <div className="ml-6 pl-3 border-l border-gray-800 space-y-1">
                       {item.children.map((child) => {
                         const active = pathname === child.href;
@@ -264,6 +273,8 @@ export default function SuperAdminLayout({
                           <Link
                             key={child.href}
                             href={child.href}
+                            aria-current={active ? "page" : undefined}
+                            onClick={() => navigationDialog.current?.close()}
                             className={`flex items-center rounded-lg px-3 py-2 text-sm transition ${active
                               ? "bg-red-500 text-white"
                               : "text-gray-400 hover:bg-gray-800 hover:text-white"
@@ -288,6 +299,8 @@ export default function SuperAdminLayout({
               <Link
                 key={item.href}
                 href={item.href!}
+                aria-current={active ? "page" : undefined}
+                onClick={() => navigationDialog.current?.close()}
                 className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 ${active
                   ? "bg-red-600 text-white shadow-lg shadow-red-900/40"
                   : "text-gray-400 hover:bg-gray-800/70 hover:text-white"
@@ -326,27 +339,59 @@ export default function SuperAdminLayout({
             </div>
           </div>
         </div>
+    </>
+  );
+
+  return (
+    <div className="flex h-dvh min-w-0 overflow-hidden bg-gray-50">
+      <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-gray-950 lg:flex">
+        {sidebar}
       </aside>
 
-      {/* ── Main content area ── */}
-      <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden">
-
-        {/* LEFT SIDE: Current page title */}
-        <div className="flex items-center gap-3">
-          {activeNav && (
-            <span className="w-7 h-7 rounded-lg bg-red-50 flex items-center justify-center">
-              <activeNav.icon size={14} className="text-red-600" />
-            </span>
-          )}
-
-          <h1 className="font-bold text-gray-900 text-base">
-            {pageTitle}
-          </h1>
+      <dialog
+        ref={navigationDialog}
+        id="super-admin-navigation"
+        aria-label="Super Admin menu"
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] overflow-y-auto bg-gray-950 backdrop:bg-black/50"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="relative flex min-h-full flex-col">
+          <button
+            type="button"
+            aria-label="Close navigation"
+            className="absolute right-2 top-3 grid size-11 place-items-center rounded-lg text-gray-300 hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-white"
+            onClick={() => navigationDialog.current?.close()}
+          >
+            <FiX size={21} aria-hidden="true" />
+          </button>
+          {sidebar}
         </div>
-        {/* Topbar */}
-        <header className="h-16 shrink-0 bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-10">
+      </dialog>
 
-          <div className="ml-auto flex items-center justify-end gap-3">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-gray-200 bg-white px-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              aria-label="Open navigation"
+              aria-haspopup="dialog"
+              aria-controls="super-admin-navigation"
+              className="grid size-11 shrink-0 place-items-center rounded-lg text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-red-600 lg:hidden"
+              onClick={() => navigationDialog.current?.showModal()}
+            >
+              <FiMenu size={22} aria-hidden="true" />
+            </button>
+            {activeNav && (
+              <span className="hidden size-7 shrink-0 items-center justify-center rounded-lg bg-red-50 sm:flex">
+                <activeNav.icon size={14} className="text-red-600" aria-hidden="true" />
+              </span>
+            )}
+            <span className="truncate text-sm font-bold text-gray-900 sm:text-base">{pageTitle}</span>
+          </div>
+
+          <div className="ml-auto flex shrink-0 items-center justify-end gap-3">
             <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 border border-red-100 px-3 py-1.5 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
               {admin.role?.replace("_", " ")}
@@ -363,7 +408,7 @@ export default function SuperAdminLayout({
               </button>
 
               {/* Dropdown menu */}
-              <div className="absolute right-0 top-full pt-2 w-64 hidden group-hover:block group-focus-within:block z-50">
+              <div className="absolute right-0 top-full z-50 hidden w-64 max-w-[calc(100vw-1.5rem)] pt-2 group-hover:block group-focus-within:block">
                 <div className="bg-white rounded-xl border border-gray-200 shadow-xl p-3">
                   <div className="px-2 py-2 border-b border-gray-100 mb-2">
                     <p className="text-sm font-semibold text-gray-900 truncate">
@@ -391,7 +436,7 @@ export default function SuperAdminLayout({
         </header>
 
         {/* Page content */}
-        <main className="flex-1 min-h-0 min-w-0 p-6 overflow-y-auto overflow-x-hidden">
+        <main className="min-h-0 min-w-0 flex-1 overflow-auto p-3 sm:p-6">
           {children}
         </main>
       </div>

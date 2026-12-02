@@ -560,7 +560,7 @@ function KpiSkeleton() {
         <Skeleton className="h-10 w-10 rounded-xl" />
       </div>
       <Skeleton className="h-8 w-28" />
-      <Skeleton className="h-3 w-36" />
+      <Skeleton className="h-3 w-36 max-w-full" />
     </div>
   );
 }
@@ -579,8 +579,8 @@ function KpiCard({
   iconBg: string;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between mb-3">
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-shadow sm:p-5">
+      <div className="mb-3 flex items-start justify-between gap-2">
         <p className="text-xs font-semibold text-slate-500 leading-tight">{label}</p>
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
           {icon}
@@ -790,15 +790,15 @@ export default function SuperAdminDashboard() {
   if (loading) {
     return (
       <div className="space-y-6" aria-busy="true" aria-label="Loading top campaigns">
-        <div className="flex justify-between items-end">
-          <div className="space-y-2">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0 space-y-2">
             <Skeleton className="h-4 w-20" />
             <Skeleton className="h-8 w-56" />
             <Skeleton className="h-4 w-80 max-w-full" />
           </div>
           <Skeleton className="h-10 w-28 rounded-xl" />
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {[...Array(8)].map((_, i) => (
             <KpiSkeleton key={i} />
           ))}
@@ -862,7 +862,7 @@ export default function SuperAdminDashboard() {
       ) : (
         <>
           {/* ── KPI CARDS ── */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <KpiCard
               label="Campaigns Ranked"
               value={fmtNum(campaigns.length)}

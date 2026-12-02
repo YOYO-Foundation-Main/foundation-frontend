@@ -49,8 +49,8 @@ function StatCard({
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-medium text-gray-400 truncate">{title}</p>
-        <p className="text-xl font-extrabold text-gray-900 mt-0.5 leading-tight">{value}</p>
+        <p className="text-xs font-medium text-gray-500">{title}</p>
+        <p className="mt-0.5 text-xl font-extrabold leading-tight break-words text-gray-900">{value}</p>
         {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
       </div>
     </div>
@@ -72,7 +72,7 @@ function SkeletonCard() {
 function ProgressBar({ label, percent, colorClass, value }: { label: string; percent: number; colorClass: string; value: string }) {
   return (
     <div>
-      <div className="flex justify-between items-center mb-1.5">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <span className="text-sm font-medium text-gray-600">{label}</span>
         <div className="flex items-center gap-2">
           <span className="text-xs text-gray-400">{value}</span>
@@ -82,7 +82,7 @@ function ProgressBar({ label, percent, colorClass, value }: { label: string; per
       <div className="h-2.5 w-full bg-gray-100 rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-700 ${colorClass.replace("text-", "bg-")}`}
-          style={{ width: `${Math.min(percent, 100)}%` }}
+          style={{ width: `${Math.min(Math.max(percent, 0), 100)}%` }}
         />
       </div>
     </div>
@@ -117,7 +117,7 @@ export default function PlatformIncomePage() {
         <div className="space-y-2">
           <div className="h-4 w-24 animate-pulse bg-gray-200 rounded" />
           <div className="h-8 w-64 animate-pulse bg-gray-300 rounded" />
-          <div className="h-4 w-96 animate-pulse bg-gray-100 rounded" />
+          <div className="h-4 w-96 max-w-full animate-pulse bg-gray-100 rounded" />
         </div>
         <div className="h-44 animate-pulse rounded-2xl bg-gray-200" />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -145,21 +145,29 @@ export default function PlatformIncomePage() {
     );
   }
 
-  const tipsPercent = data.totalDonationAmount > 0
-    ? (data.totalPlatformTips / data.totalDonationAmount) * 100 : 0;
-  const incomePercent = data.totalDonationAmount > 0
-    ? (data.totalPlatformIncome / data.totalDonationAmount) * 100 : 0;
-  const donationPercent = 100;
+  // The finance API's income fields represent gross donor payments.
+  const {
+    totalPlatformIncome: grossPayments,
+    todayIncome: todayPayments,
+    monthIncome: monthlyPayments,
+    yearIncome: yearlyPayments,
+    averageIncomePerDonation: averagePayment,
+    totalDonationAmount: grossDonations,
+    totalPlatformTips: platformTips,
+  } = data;
+
+  const tipShare = grossPayments > 0 ? (platformTips / grossPayments) * 100 : 0;
+  const donationShare = grossPayments > 0 ? (grossDonations / grossPayments) * 100 : 0;
 
   const stats = [
-    { title: "Platform Tips", value: money(data.totalPlatformTips), icon: <FiGift size={20} className="text-pink-600" />, accent: "bg-pink-50", sub: `${tipsPercent.toFixed(1)}% of donations` },
-    { title: "Gross Donations", value: money(data.totalDonationAmount), icon: <FiDollarSign size={20} className="text-blue-600" />, accent: "bg-blue-50" },
-    { title: "Today's Income", value: money(data.todayIncome), icon: <FiCalendar size={20} className="text-orange-600" />, accent: "bg-orange-50" },
-    { title: "This Month", value: money(data.monthIncome), icon: <FiTrendingUp size={20} className="text-emerald-600" />, accent: "bg-emerald-50" },
-    { title: "This Year", value: money(data.yearIncome), icon: <FiBarChart2 size={20} className="text-violet-600" />, accent: "bg-violet-50" },
-    { title: "Avg / Donation", value: money(data.averageIncomePerDonation), icon: <FiPieChart size={20} className="text-cyan-600" />, accent: "bg-cyan-50" },
+    { title: "Platform Tips", value: money(platformTips), icon: <FiGift size={20} className="text-pink-600" />, accent: "bg-pink-50" },
+    { title: "Gross Donations", value: money(grossDonations), icon: <FiDollarSign size={20} className="text-blue-600" />, accent: "bg-blue-50" },
+    { title: "Today's Payments", value: money(todayPayments), icon: <FiCalendar size={20} className="text-orange-600" />, accent: "bg-orange-50" },
+    { title: "Payments This Month", value: money(monthlyPayments), icon: <FiTrendingUp size={20} className="text-emerald-600" />, accent: "bg-emerald-50" },
+    { title: "Payments This Year", value: money(yearlyPayments), icon: <FiBarChart2 size={20} className="text-violet-600" />, accent: "bg-violet-50" },
+    { title: "Average Payment", value: money(averagePayment), icon: <FiPieChart size={20} className="text-cyan-600" />, accent: "bg-cyan-50" },
     { title: "Successful Donations", value: data.totalSuccessfulDonations, icon: <FiCheckCircle size={20} className="text-green-600" />, accent: "bg-green-50" },
-    { title: "Income Ratio", value: `${incomePercent.toFixed(1)}%`, icon: <FiTrendingUp size={20} className="text-amber-600" />, accent: "bg-amber-50", sub: "vs total donations" },
+    { title: "Tip Share", value: `${tipShare.toFixed(1)}%`, icon: <FiTrendingUp size={20} className="text-amber-600" />, accent: "bg-amber-50", sub: "of gross payments" },
   ];
 
   return (
@@ -169,8 +177,8 @@ export default function PlatformIncomePage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <p className="text-xs font-semibold tracking-widest uppercase text-red-500 mb-1">Finance</p>
-          <h1 className="text-2xl font-extrabold text-gray-900">Platform Income</h1>
-          <p className="text-sm text-gray-500 mt-1">Monitor platform earnings, donations, and revenue performance.</p>
+          <h1 className="text-2xl font-extrabold text-gray-900">Payments &amp; Platform Tips</h1>
+          <p className="text-sm text-gray-500 mt-1">Track gross donor payments, donation amounts, and platform tips.</p>
         </div>
         <button
           onClick={loadData}
@@ -181,30 +189,28 @@ export default function PlatformIncomePage() {
       </div>
 
       {/* Hero card */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800 p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800 flex flex-col gap-6 p-4 sm:p-7 xl:flex-row xl:items-center xl:justify-between">
         <div className="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-red-600/20 blur-3xl" />
         <div className="absolute bottom-0 left-1/3 w-32 h-32 rounded-full bg-red-500/10 blur-2xl" />
         <div className="relative z-10">
-          <p className="text-xs font-semibold tracking-widest uppercase text-gray-400 mb-2">Total Platform Income</p>
-          <h2 className="text-4xl font-black text-white tracking-tight">{money(data.totalPlatformIncome)}</h2>
+          <p className="text-xs font-semibold tracking-widest uppercase text-gray-400 mb-2">Gross Payments Collected</p>
+          <h2 className="break-words text-3xl font-black tracking-tight text-white sm:text-4xl">{money(grossPayments)}</h2>
           <p className="text-gray-400 text-sm mt-2 max-w-md">
-            Revenue from <span className="text-white font-semibold">{data.totalSuccessfulDonations}</span> successful donations on the YOYO Foundation platform.
+            Total paid across <span className="text-white font-semibold">{data.totalSuccessfulDonations}</span> successful donations, including amounts donated and platform tips.
           </p>
         </div>
-        <div className="relative z-10 flex items-center gap-4 shrink-0">
-          <div className="text-center">
+        <div className="relative z-10 grid gap-3 sm:grid-cols-3 sm:gap-4">
+          <div className="min-w-0 border-t border-gray-700 pt-2 sm:text-center">
             <p className="text-gray-500 text-xs font-medium">Today</p>
-            <p className="text-white font-bold text-lg mt-0.5">{money(data.todayIncome)}</p>
+            <p className="mt-0.5 break-words text-base font-bold text-white sm:text-lg">{money(todayPayments)}</p>
           </div>
-          <div className="w-px h-10 bg-gray-700" />
-          <div className="text-center">
+          <div className="min-w-0 border-t border-gray-700 pt-2 sm:text-center">
             <p className="text-gray-500 text-xs font-medium">This Month</p>
-            <p className="text-white font-bold text-lg mt-0.5">{money(data.monthIncome)}</p>
+            <p className="mt-0.5 break-words text-base font-bold text-white sm:text-lg">{money(monthlyPayments)}</p>
           </div>
-          <div className="w-px h-10 bg-gray-700" />
-          <div className="text-center">
+          <div className="min-w-0 border-t border-gray-700 pt-2 sm:text-center">
             <p className="text-gray-500 text-xs font-medium">This Year</p>
-            <p className="text-white font-bold text-lg mt-0.5">{money(data.yearIncome)}</p>
+            <p className="mt-0.5 break-words text-base font-bold text-white sm:text-lg">{money(yearlyPayments)}</p>
           </div>
         </div>
       </div>
@@ -226,40 +232,34 @@ export default function PlatformIncomePage() {
               <FiPieChart className="text-red-600 h-5 w-5" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900">Revenue Breakdown</h3>
-              <p className="text-xs text-gray-400">Distribution of income sources</p>
+              <h3 className="font-bold text-gray-900">Payment Breakdown</h3>
+              <p className="text-xs text-gray-400">Share of gross payments</p>
             </div>
           </div>
 
           <div className="space-y-5">
             <ProgressBar
-              label="Platform Income"
-              percent={incomePercent}
-              colorClass="text-red-600"
-              value={money(data.totalPlatformIncome)}
-            />
-            <ProgressBar
               label="Platform Tips"
-              percent={tipsPercent}
+              percent={tipShare}
               colorClass="text-amber-500"
-              value={money(data.totalPlatformTips)}
+              value={money(platformTips)}
             />
             <ProgressBar
-              label="Total Donations"
-              percent={donationPercent}
+              label="Gross Donations"
+              percent={donationShare}
               colorClass="text-emerald-600"
-              value={money(data.totalDonationAmount)}
+              value={money(grossDonations)}
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mt-6">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-red-50 p-4">
               <p className="text-xs text-gray-500 font-medium">Platform Tips</p>
-              <p className="text-lg font-extrabold text-red-600 mt-1">{money(data.totalPlatformTips)}</p>
+              <p className="text-lg font-extrabold text-red-600 mt-1">{money(platformTips)}</p>
             </div>
             <div className="rounded-xl bg-blue-50 p-4">
               <p className="text-xs text-gray-500 font-medium">Donation Volume</p>
-              <p className="text-lg font-extrabold text-blue-600 mt-1">{money(data.totalDonationAmount)}</p>
+              <p className="text-lg font-extrabold text-blue-600 mt-1">{money(grossDonations)}</p>
             </div>
           </div>
         </div>
@@ -278,13 +278,13 @@ export default function PlatformIncomePage() {
 
           <div className="space-y-3">
             {[
-              { label: "Avg Revenue / Donation", value: money(data.averageIncomePerDonation), color: "text-red-600", bg: "bg-red-50" },
+              { label: "Average Payment", value: money(averagePayment), color: "text-red-600", bg: "bg-red-50" },
               { label: "Successful Donations", value: String(data.totalSuccessfulDonations), color: "text-blue-600", bg: "bg-blue-50" },
-              { label: "Today's Income", value: money(data.todayIncome), color: "text-orange-600", bg: "bg-orange-50" },
-              { label: "Current Month", value: money(data.monthIncome), color: "text-emerald-600", bg: "bg-emerald-50" },
-              { label: "Current Year", value: money(data.yearIncome), color: "text-violet-600", bg: "bg-violet-50" },
+              { label: "Today's Payments", value: money(todayPayments), color: "text-orange-600", bg: "bg-orange-50" },
+              { label: "Payments This Month", value: money(monthlyPayments), color: "text-emerald-600", bg: "bg-emerald-50" },
+              { label: "Payments This Year", value: money(yearlyPayments), color: "text-violet-600", bg: "bg-violet-50" },
             ].map(({ label, value, color, bg }) => (
-              <div key={label} className={`flex items-center justify-between ${bg} rounded-xl px-4 py-3`}>
+              <div key={label} className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 ${bg} rounded-xl px-4 py-3`}>
                 <span className="text-sm text-gray-600 font-medium">{label}</span>
                 <span className={`text-base font-extrabold ${color}`}>{value}</span>
               </div>
