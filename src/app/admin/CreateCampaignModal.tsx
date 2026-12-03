@@ -110,7 +110,7 @@ export default function CreateCampaignModal({ isOpen, onClose, onSuccess }: Prop
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain shadow-2xl">
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
@@ -137,11 +137,11 @@ export default function CreateCampaignModal({ isOpen, onClose, onSuccess }: Prop
           </div>
         )}
 
-        <div className="p-6 space-y-8">
+        <div className="space-y-6 p-4 sm:space-y-8 sm:p-6">
 
           {/* ── Section 1: Campaign Basics ── */}
-          <div className="flex gap-8">
-            <div className="w-48 shrink-0">
+          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:gap-8">
+            <div className="sm:w-40 sm:shrink-0 lg:w-48">
               <h3 className="text-sm font-bold text-gray-800">Campaign Basics</h3>
               <p className="text-xs text-gray-400 mt-1 leading-relaxed">
                 Tell us about your cause and what you're raising funds for.
@@ -184,7 +184,7 @@ export default function CreateCampaignModal({ isOpen, onClose, onSuccess }: Prop
               </div>
 
               {/* Title + Cause */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                     Title <span className="text-red-500">*</span>
@@ -231,8 +231,8 @@ export default function CreateCampaignModal({ isOpen, onClose, onSuccess }: Prop
           <div className="border-t border-gray-100" />
 
           {/* ── Section 2: Goals & Timeline ── */}
-          <div className="flex gap-8">
-            <div className="w-48 shrink-0">
+          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:gap-8">
+            <div className="sm:w-40 sm:shrink-0 lg:w-48">
               <h3 className="text-sm font-bold text-gray-800">Goals & Timeline</h3>
               <p className="text-xs text-gray-400 mt-1 leading-relaxed">
                 Set your fundraising goals and schedule.
@@ -256,7 +256,7 @@ export default function CreateCampaignModal({ isOpen, onClose, onSuccess }: Prop
               </div>
 
               {/* Start + End Date */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                     Start Date <span className="text-red-500">*</span>
@@ -285,8 +285,8 @@ export default function CreateCampaignModal({ isOpen, onClose, onSuccess }: Prop
           <div className="border-t border-gray-100" />
 
           {/* ── Section 3: Story ── */}
-          <div className="flex gap-8">
-            <div className="w-48 shrink-0">
+          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:gap-8">
+            <div className="sm:w-40 sm:shrink-0 lg:w-48">
               <h3 className="text-sm font-bold text-gray-800">Story</h3>
               <p className="text-xs text-gray-400 mt-1 leading-relaxed">
                 Tell your story. Inspire people to care and contribute.
@@ -308,7 +308,7 @@ export default function CreateCampaignModal({ isOpen, onClose, onSuccess }: Prop
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl sticky bottom-0">
+        <div className="flex flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-6 sm:py-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl sticky bottom-0">
           <button
             onClick={handleClose}
             className="px-5 py-2 text-sm text-gray-500 hover:text-gray-700 font-medium transition"

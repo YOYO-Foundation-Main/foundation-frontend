@@ -77,7 +77,7 @@ const MEDAL_CONFIG: Record<
 // ── Loading Skeleton ───────────────────────────────────────────
 function Skeleton() {
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6 p-3 sm:p-6">
       {/* Header skeleton */}
       <div className="flex items-center gap-4">
         <div className="w-12 h-12 rounded-2xl bg-gray-100 animate-pulse" />
@@ -87,7 +87,7 @@ function Skeleton() {
         </div>
       </div>
       {/* Top 3 skeleton */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[...Array(3)].map((_, i) => (
           <div key={i} className="bg-white rounded-3xl border border-gray-100 p-5 space-y-3">
             <div className="w-12 h-12 rounded-2xl bg-gray-100 animate-pulse mx-auto" />
@@ -99,12 +99,12 @@ function Skeleton() {
       {/* List skeleton */}
       <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden">
         {[...Array(7)].map((_, i) => (
-          <div key={i} className="px-6 py-4 border-b border-gray-50 flex items-center gap-4">
+          <div key={i} className="flex items-center gap-2 border-b border-gray-50 px-3 py-4 sm:gap-4 sm:px-6">
             <div className="w-8 h-8 rounded-xl bg-gray-100 animate-pulse shrink-0" />
             <div className="w-10 h-10 rounded-2xl bg-gray-100 animate-pulse shrink-0" />
             <div className="flex-1 space-y-2">
               <div className="h-3 w-28 bg-gray-100 rounded-lg animate-pulse" />
-              <div className="h-2.5 w-40 bg-gray-100 rounded-lg animate-pulse" />
+              <div className="h-2.5 w-40 max-w-full bg-gray-100 rounded-lg animate-pulse" />
             </div>
             <div className="h-4 w-20 bg-gray-100 rounded-lg animate-pulse" />
           </div>
@@ -141,7 +141,7 @@ export default function TopDonorsPage() {
   const rest = donors.slice(3);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6 p-3 sm:p-6">
 
       {/* ── Page Header ── */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -179,7 +179,7 @@ export default function TopDonorsPage() {
 
       {/* ── Top 3 Podium ── */}
       {top3.length >= 3 && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {/* Reorder: 2nd, 1st, 3rd for podium visual */}
           {[top3[1], top3[0], top3[2]].map((d, visualIdx) => {
             const actualRank = visualIdx === 0 ? 1 : visualIdx === 1 ? 0 : 2;
@@ -191,12 +191,12 @@ export default function TopDonorsPage() {
               <div
                 key={d.userId}
                 onClick={() => router.push(`/admin/donations/${d.userId}`)}
-                className={`relative cursor-pointer group rounded-3xl border bg-white overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
+                className={`relative cursor-pointer group rounded-3xl border bg-white overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${isFirst ? "order-first sm:order-none" : "sm:mt-6"} ${
                   isFirst
                     ? "shadow-lg shadow-amber-100/80 border-amber-200/60 ring-1 ring-amber-200/40"
                     : "shadow-sm border-gray-100 hover:shadow-gray-200/80"
                 }`}
-                style={{ marginTop: isFirst ? 0 : "1.5rem" }}
+
               >
                 {/* Rank ribbon */}
                 <div className={`bg-gradient-to-r ${medal.bg} px-4 py-2.5 flex items-center justify-between`}>
@@ -265,7 +265,7 @@ export default function TopDonorsPage() {
                 <div
                   key={d.userId}
                   onClick={() => router.push(`/admin/donations/${d.userId}`)}
-                  className="relative px-6 py-4 hover:bg-rose-50/30 cursor-pointer transition-colors group overflow-hidden"
+                  className="relative px-3 py-4 hover:bg-rose-50/30 sm:px-6 cursor-pointer transition-colors group overflow-hidden"
                 >
                   {/* Subtle progress bar background */}
                   <div
@@ -273,9 +273,9 @@ export default function TopDonorsPage() {
                     style={{ width: `${barWidth}%` }}
                   />
 
-                  <div className="relative flex items-center gap-4">
+                  <div className="relative flex min-w-0 items-center gap-2 sm:gap-4">
                     {/* Rank number */}
-                    <div className="w-8 text-center shrink-0">
+                    <div className="w-6 shrink-0 text-center sm:w-8">
                       <span className="text-xs font-black text-gray-300 tabular-nums">#{rank}</span>
                     </div>
 
@@ -324,7 +324,7 @@ export default function TopDonorsPage() {
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-3.5 bg-gray-50/60 border-t border-gray-100 flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 bg-gray-50/60 px-3 py-3.5 sm:px-6">
             <p className="text-[11px] text-gray-400 font-medium">
               Showing {donors.length} donors
             </p>

@@ -97,13 +97,13 @@ export default function AdminBlogsPage() {
           }`}>{toast.msg}</div>
       )}
 
-      <div className="flex gap-5 min-h-full">
+      <div className="flex min-h-full min-w-0 flex-col gap-5 xl:flex-row">
 
         {/* ── LEFT: List ── */}
         <div className="flex-1 min-w-0">
 
           {/* Header */}
-          <div className="flex items-center justify-between mb-5">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h1 className="text-xl font-bold text-gray-800">Blogs</h1>
               <p className="text-xs text-gray-400 mt-0.5">Dashboard / Blogs</p>
@@ -152,7 +152,7 @@ export default function AdminBlogsPage() {
                       </span>
                     )}
                     <p className="text-sm font-semibold text-gray-800 truncate">{blog.title}</p>
-                    <div className="flex items-center gap-3 mt-0.5 text-[11px] text-gray-400">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5 text-[11px] text-gray-400">
                       {blog.author && <span>By {blog.author}</span>}
                       <span>{new Date(blog.createdAt).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}</span>
                     </div>
@@ -182,7 +182,7 @@ export default function AdminBlogsPage() {
 
           {/* Pagination */}
           {!loading && total > 0 && (
-            <div className="flex items-center justify-between gap-4 mt-4 px-1">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="text-xs text-gray-400">
                 Page {page} of {Math.ceil(total / limit)}
               </p>
@@ -221,7 +221,7 @@ export default function AdminBlogsPage() {
 
         {/* ── RIGHT: Detail Panel ── */}
         {selected && (
-          <div className="w-[340px] shrink-0 bg-white rounded-xl border border-gray-200 overflow-y-auto max-h-[calc(100vh-140px)] sticky top-0">
+          <div className="w-full min-w-0 shrink-0 rounded-xl border border-gray-200 bg-white xl:sticky xl:top-14 xl:max-h-[calc(100dvh-140px)] xl:w-[340px] xl:overflow-y-auto">
 
             <div className="flex items-center justify-between p-4 border-b border-gray-100">
               {selected.category && (

@@ -106,13 +106,13 @@ const DonationModal = ({
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
 
         {/* Gradient accent */}
         <div className="h-1 w-full bg-gradient-to-r from-rose-400 via-violet-400 to-indigo-400 shrink-0" />
 
         {/* Header */}
-        <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-start justify-between gap-4 shrink-0">
+        <div className="px-3 pt-5 pb-4 sm:px-6 border-b border-gray-100 flex items-start justify-between gap-4 shrink-0">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-2">
               <StatusBadge status={donation.status} />
@@ -143,7 +143,7 @@ const DonationModal = ({
         </div>
 
         {/* Payment Meta */}
-        <div className="px-6 py-4 bg-gray-50/60 border-b border-gray-100 grid grid-cols-2 gap-3 shrink-0">
+        <div className="grid shrink-0 grid-cols-1 gap-3 border-b border-gray-100 bg-gray-50/60 px-3 py-4 sm:grid-cols-2 sm:px-6">
           <div className="flex items-start gap-2.5">
             <div className="w-7 h-7 rounded-lg bg-white border border-gray-100 flex items-center justify-center mt-0.5 shrink-0">
               <FiCreditCard size={12} className="text-gray-400" />
@@ -170,7 +170,7 @@ const DonationModal = ({
         </div>
 
         {/* Content — scrollable */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5 sm:px-6">
           {isProduct && donation.products.length > 0 ? (
             <div className="space-y-3">
               <div className="flex items-center gap-2 mb-4">
@@ -294,7 +294,7 @@ export default function DonorDetailPage() {
   // ── Loading ───────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="p-6 space-y-5">
+      <div className="space-y-5 p-3 sm:p-6">
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 flex items-center gap-5">
           <div className="w-16 h-16 rounded-2xl bg-gray-100 animate-pulse shrink-0" />
           <div className="flex-1 space-y-2.5">
@@ -364,7 +364,7 @@ export default function DonorDetailPage() {
 
   return (
     <>
-      <div className="p-6 space-y-5">
+      <div className="space-y-5 p-3 sm:p-6">
         {/* Back button */}
         <button
           onClick={() => router.back()}
@@ -602,7 +602,7 @@ export default function DonorDetailPage() {
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 bg-gray-50/60 border-t border-gray-100 flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 bg-gray-50/60 px-3 py-4 sm:px-6">
             <p className="text-xs text-gray-400 font-medium">
               {data.length} transaction{data.length !== 1 ? "s" : ""}
             </p>

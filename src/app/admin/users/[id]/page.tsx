@@ -113,7 +113,7 @@ export default function UserDetailPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* TOP BANNER */}
-      <div className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-500 px-6 pt-6 pb-20">
+      <div className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-500 px-4 pt-6 pb-20 sm:px-6">
         <button
           onClick={() => router.back()}
           className="flex items-center gap-1.5 text-indigo-100 hover:text-white text-sm font-medium mb-6 transition-colors"
@@ -125,13 +125,13 @@ export default function UserDetailPage() {
         </button>
 
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold text-xl border border-white/30 shadow-lg">
+          <div className="w-12 h-12 shrink-0 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold text-xl border border-white/30 shadow-lg">
             {getInitials(user.name)}
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-white">{user.name}</h1>
-            <p className="text-indigo-200 text-sm mt-0.5">{user.email}</p>
-            <div className="flex items-center gap-2 mt-2">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold break-words text-white sm:text-2xl">{user.name}</h1>
+            <p className="break-all text-indigo-200 text-sm mt-0.5">{user.email}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 bg-white/20 text-white text-xs px-2.5 py-1 rounded-full border border-white/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 inline-block" />
                 Active Donor
@@ -144,7 +144,7 @@ export default function UserDetailPage() {
         </div>
       </div>
 
-      <div className="px-6 -mt-12 pb-10 space-y-6">
+      <div className="-mt-12 space-y-6 px-3 pb-10 sm:px-6">
         {/* STAT CARDS ROW */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
           <StatCard
@@ -279,7 +279,7 @@ export default function UserDetailPage() {
           </div>
 
           {/* DONATION HISTORY */}
-          <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+          <div className="min-w-0 lg:col-span-3 bg-white rounded-2xl border border-slate-100 shadow-sm p-3 sm:p-5">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-sm font-semibold text-slate-700">Donation History</h2>
               <span className="text-xs text-slate-400 bg-slate-50 border border-slate-100 px-2 py-0.5 rounded-full">
@@ -303,7 +303,7 @@ export default function UserDetailPage() {
                       {/* ROW */}
                       <button
                         onClick={() => setExpandedDonation(isExpanded ? null : d.id)}
-                        className="w-full text-left px-4 py-3 flex items-center gap-3"
+                        className="flex w-full flex-wrap items-center gap-x-2 gap-y-2 px-3 py-3 text-left sm:gap-x-3 sm:px-4"
                       >
                         {/* Campaign image or icon */}
                         <div className="w-9 h-9 rounded-lg overflow-hidden bg-slate-100 shrink-0">
@@ -319,7 +319,7 @@ export default function UserDetailPage() {
                         </div>
 
                         {/* Campaign title + date */}
-                        <div className="flex-1 min-w-0">
+                        <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-32">
                           <p className="text-sm font-semibold text-slate-800 truncate">{d.campaign?.title}</p>
                           <p className="text-xs text-slate-400 mt-0.5">
                             {new Date(d.createdAt).toLocaleDateString("en-IN", {

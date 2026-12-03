@@ -345,13 +345,13 @@ export default function VolunteersPage() {
         ) : (
           volunteers.map((volunteer: any) => (
             <div key={volunteer.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-3">
                   <div className="h-10 w-10 rounded-full bg-[#D2252B]/10 flex items-center justify-center text-[#D2252B] font-semibold text-sm shrink-0">
                     {volunteer.fullName?.charAt(0)?.toUpperCase() || "?"}
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-900 text-sm">{volunteer.fullName}</p>
+                    <p className="text-sm font-semibold break-words text-gray-900">{volunteer.fullName}</p>
                     <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
                       <Calendar className="h-3 w-3" />
                       {new Date(volunteer.createdAt).toLocaleDateString()}
@@ -361,14 +361,14 @@ export default function VolunteersPage() {
                 <StatusBadge status={volunteer.status} />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-xs text-gray-500">
+              <div className="grid grid-cols-1 gap-2 text-xs text-gray-500 min-[420px]:grid-cols-2">
                 <span className="flex items-center gap-1.5 truncate"><Mail className="h-3 w-3 shrink-0" />{volunteer.email}</span>
                 <span className="flex items-center gap-1.5"><Phone className="h-3 w-3 shrink-0" />{volunteer.mobile}</span>
                 <span className="flex items-center gap-1.5"><MapPin className="h-3 w-3 shrink-0" />{volunteer.city}</span>
                 <span className="flex items-center gap-1.5"><Clock className="h-3 w-3 shrink-0" />{volunteer.availability || "—"}</span>
               </div>
 
-              <div className="flex items-center gap-2 pt-2 border-t border-gray-50">
+              <div className="grid grid-cols-2 gap-2 border-t border-gray-50 pt-2 min-[460px]:grid-cols-4">
                 <Link
                   href={`/admin/volunteer/${volunteer.id}`}
                   className="flex items-center justify-center gap-1.5 flex-1 px-3 py-2 rounded-lg bg-blue-50 text-blue-600 text-xs font-semibold hover:bg-blue-100 transition-colors"

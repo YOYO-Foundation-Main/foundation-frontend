@@ -103,7 +103,7 @@ export default function AdminProductsPage() {
       </div>
 
       {/* ── Stats Row ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
+      <div className="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {/* Total */}
         <div className="bg-white rounded-2xl border border-slate-100 p-5 flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow duration-200">
           <div className="w-12 h-12 rounded-2xl bg-[#E7000B] shadow-lg shadow-violet-200 flex items-center justify-center text-white shrink-0">
@@ -149,7 +149,7 @@ export default function AdminProductsPage() {
       {/* ── Toolbar ── */}
       <div className="flex flex-wrap items-center gap-3 mb-6">
         {/* Search */}
-        <div className="relative flex-1 min-w-[220px]">
+        <div className="relative flex-1 min-w-0 basis-48">
           <FiSearch size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
             value={search}
@@ -183,7 +183,7 @@ export default function AdminProductsPage() {
       {/* ── Loading Skeletons ── */}
       {loading && (
         <div className={viewMode === "grid"
-          ? "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+          ? "grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
           : "flex flex-col gap-3"
         }>
           {[...Array(8)].map((_, i) => (
@@ -227,7 +227,7 @@ export default function AdminProductsPage() {
 
       {/* ── GRID VIEW ── */}
       {!loading && filtered.length > 0 && viewMode === "grid" && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {filtered.map((product) => {
             const validImage = isValidUrl(product.image);
             return (

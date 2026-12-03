@@ -475,7 +475,7 @@ export default function CausesPage() {
         .form-panel { animation: slideInRight 0.25s ease both; }
       `}</style>
 
-      <div className="causes-root min-h-screen bg-gray-50/70 p-6 lg:p-8">
+      <div className="causes-root min-h-screen bg-gray-50/70 p-3 sm:p-6 lg:p-8">
 
         {/* ── HEADER ── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">

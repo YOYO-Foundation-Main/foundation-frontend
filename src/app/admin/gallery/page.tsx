@@ -712,7 +712,7 @@ function GalleryForm({
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center justify-end gap-3 pt-2">
+                <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
                     <button type="button" onClick={onCancel} disabled={loading} className="px-5 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition disabled:opacity-50">
                         Cancel
                     </button>
@@ -797,7 +797,7 @@ function GalleryCard({
                     )}
 
                     {/* Actions */}
-                    <div className="flex items-center gap-2 mt-5">
+                    <div className="mt-5 flex flex-wrap items-center gap-2">
                         <button
                             onClick={onEdit}
                             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-blue-600 text-xs font-semibold hover:bg-blue-100 transition-colors"

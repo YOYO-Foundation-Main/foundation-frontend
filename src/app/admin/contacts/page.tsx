@@ -102,7 +102,7 @@ export default function ContactQueriesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-8">
+    <div className="min-h-screen bg-slate-50 p-3 sm:p-6 md:p-8">
 
       {/* ── PAGE HEADER ── */}
       <div
@@ -124,7 +124,7 @@ export default function ContactQueriesPage() {
           </div>
 
           {/* Search */}
-          <div className="relative w-full md:w-80">
+          <div className="relative w-full min-w-0 md:max-w-80">
             <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
             </svg>
@@ -147,7 +147,7 @@ export default function ContactQueriesPage() {
           ].map((s, i) => (
             <div
               key={i}
-              className={`${s.bg} rounded-2xl border border-slate-100 px-5 py-4 shadow-sm transition-all duration-500`}
+              className={`${s.bg} rounded-2xl border border-slate-100 px-3 py-4 sm:px-5 shadow-sm transition-all duration-500`}
               style={{ transitionDelay: `${i * 60}ms`, opacity: animIn ? 1 : 0, transform: animIn ? "translateY(0)" : "translateY(12px)" }}
             >
               <p className={`text-2xl font-black ${s.color}`}>{s.value}</p>
@@ -173,7 +173,7 @@ export default function ContactQueriesPage() {
               <div
                 key={item.id}
                 onClick={() => openModal(item)}
-                className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-rose-200 transition-all duration-200 cursor-pointer px-3 py-4 flex items-center gap-3 sm:gap-5 sm:px-5"
+                className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-rose-200 transition-all duration-200 cursor-pointer px-3 py-4 flex items-center gap-3 sm:px-5 xl:gap-5"
                 style={{
                   transitionDelay: `${idx * 30}ms`,
                   opacity: animIn ? 1 : 0,
@@ -189,7 +189,7 @@ export default function ContactQueriesPage() {
                 </div>
 
                 {/* Name + email */}
-                <div className="min-w-0 flex-1 md:w-44 md:flex-none">
+                <div className="min-w-0 flex-1 md:max-w-44">
                   <p className="font-bold text-slate-800 text-sm truncate capitalize">
                     {item.firstName} {item.lastName}
                   </p>
@@ -240,7 +240,7 @@ export default function ContactQueriesPage() {
           onClick={closeModal}
         >
           <div
-            className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden"
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-2xl"
             style={{ animation: "modalIn 0.25s ease-out forwards" }}
             onClick={(e) => e.stopPropagation()}
           >

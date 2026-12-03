@@ -83,7 +83,7 @@ export default function CreateProductModal({ isOpen, onClose, onSuccess }: Props
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl">
+      <div className="bg-white rounded-2xl w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain shadow-2xl">
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
@@ -101,7 +101,7 @@ export default function CreateProductModal({ isOpen, onClose, onSuccess }: Props
             }`}>{toast.msg}</div>
         )}
 
-        <div className="p-6 space-y-4">
+        <div className="space-y-4 p-4 sm:p-6">
 
           {/* Image upload */}
           <div>
@@ -197,7 +197,7 @@ export default function CreateProductModal({ isOpen, onClose, onSuccess }: Props
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl">
+        <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl">
           <button onClick={() => { reset(); onClose(); }} className="px-5 py-2 text-sm text-gray-500 hover:text-gray-700 font-medium transition">Cancel</button>
           <button onClick={handleSubmit} disabled={loading}
             className={`px-6 py-2 rounded-xl text-sm font-semibold transition ${loading ? "bg-gray-200 text-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 text-white"

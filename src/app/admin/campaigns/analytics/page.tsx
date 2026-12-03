@@ -219,7 +219,7 @@ export default function CampaignAnalyticsListPage() {
   const pending = campaigns.filter((c) => c.status === "PENDING").length;
 
   return (
-    <div className="min-h-full bg-gray-50 p-6 flex flex-col gap-6">
+    <div className="flex min-h-full min-w-0 flex-col gap-6 bg-gray-50 p-3 sm:p-6">
 
       {/* ── Header ── */}
       <div className="flex items-start justify-between flex-wrap gap-4">

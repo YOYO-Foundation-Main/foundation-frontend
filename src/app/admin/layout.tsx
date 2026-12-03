@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -86,20 +86,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { admin, logoutAdmin } = useAdminStore();
 
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
+  const navigation = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 1024);
-      if (window.innerWidth >= 1024) {
-        setMobileMenuOpen(false);
-      }
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) navigation.current?.close();
     };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
 
@@ -122,7 +117,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   // Close mobile menu when route changes
   useEffect(() => {
-    setMobileMenuOpen(false);
+    navigation.current?.close();
   }, [pathname]);
 
   // useEffect(() => {
@@ -140,7 +135,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return <>{children}</>;
   }
 
-  const SidebarContent = () => (
+  const sidebarContent = (
     <>
       {/* Logo */}
       <div className="px-4 sm:px-5 py-4 sm:py-5 border-b border-gray-100">
@@ -148,7 +143,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-2 sm:px-3 py-4 overflow-y-auto space-y-0.5">
+      <nav aria-label="Admin navigation" className="space-y-0.5 px-2 py-4 sm:px-3">
         {NAV.map((item) => {
           if (item.children) {
             const isGroupActive = item.children.some((c) => pathname === c.href);
@@ -156,6 +151,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             return (
               <div key={item.label}>
                 <button
+                  type="button"
+                  aria-expanded={isOpen}
                   onClick={() => setOpenGroup(isOpen ? null : item.label)}
                   className={`w-full flex items-center justify-between px-2 sm:px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${isGroupActive ? "bg-blue-50 text-blue-600" : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
                     }`}
@@ -172,6 +169,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       <Link
                         key={child.href}
                         href={child.href}
+                        aria-current={pathname === child.href ? "page" : undefined}
+                        onClick={() => navigation.current?.close()}
                         className={`block px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm transition ${pathname === child.href
                           ? "bg-blue-50 text-blue-600 font-medium"
                           : "text-gray-500 hover:text-gray-800 hover:bg-gray-50"
@@ -191,6 +190,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link
               key={item.href}
               href={item.href!}
+              aria-current={isActive ? "page" : undefined}
+              onClick={() => navigation.current?.close()}
               className={`flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${isActive
                 ? "bg-blue-50 text-blue-600"
                 : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
@@ -219,51 +220,55 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-[#F0F2F6] flex">
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-[220px] bg-white border-r border-gray-100 fixed top-0 left-0 h-full z-40 shadow-sm overflow-y-auto">
-        <SidebarContent />
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[220px] overflow-y-auto border-r border-gray-100 bg-white shadow-sm lg:block">
+        {sidebarContent}
       </aside>
 
-      {/* Mobile Menu Overlay */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-50 lg:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* Mobile Sidebar Drawer */}
-      <aside className={`lg:hidden fixed top-0 left-0 h-full w-[260px] bg-white border-r border-gray-100 z-50 shadow-xl transition-transform duration-300 overflow-y-auto ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}>
-        <div className="flex justify-end p-3 border-b border-gray-100">
-          <button onClick={() => setMobileMenuOpen(false)} className="p-1">
-            <FiX size={20} className="text-gray-500" />
-          </button>
+      <dialog
+        ref={navigation}
+        id="admin-navigation"
+        aria-label="Admin menu"
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[260px] max-w-[85vw] overflow-y-auto border-r border-gray-100 bg-white shadow-xl backdrop:bg-black/50"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="min-h-full">
+          <div className="sticky top-0 z-10 flex justify-end border-b border-gray-100 bg-white px-3 py-1">
+            <button type="button" aria-label="Close navigation" onClick={() => navigation.current?.close()} className="grid size-11 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-600">
+              <FiX size={20} aria-hidden="true" />
+            </button>
+          </div>
+          {sidebarContent}
         </div>
-        <SidebarContent />
-      </aside>
+      </dialog>
 
       {/* MAIN */}
       <main className="min-h-screen min-w-0 flex-1 lg:ml-[220px]">
 
         {/* Top bar */}
-        <div className="h-14 bg-white border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30">
-          <div className="flex items-center gap-3">
+        <div className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-gray-100 bg-white px-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {/* Mobile menu button */}
             <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-2 text-gray-500 hover:bg-gray-100 rounded-lg transition"
+              type="button"
+              aria-label="Open navigation"
+              aria-haspopup="dialog"
+              aria-controls="admin-navigation"
+              onClick={() => navigation.current?.showModal()}
+              className="grid size-11 shrink-0 place-items-center rounded-lg text-gray-500 transition hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-600 lg:hidden"
             >
-              <FiMenu size={20} />
+              <FiMenu size={20} aria-hidden="true" />
             </button>
-            <div>
-              <h1 className="text-sm sm:text-base font-bold text-gray-800">Dashboard</h1>
-              <p className="text-[10px] sm:text-xs text-gray-400 hidden sm:block">
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-bold text-gray-800 sm:text-base">Dashboard</h1>
+              <p className="hidden truncate text-xs text-gray-400 sm:block">
                 Hello {admin?.email?.split("@")[0]},
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
 
 
             {/* Mobile search icon */}
@@ -274,32 +279,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </svg>
             </button>
 
-            {/* Admin avatar */}
-            <div className="w-8 h-8 rounded-full bg-orange-400 flex items-center justify-center text-white text-sm font-bold">
-              {firstLetter}
-            </div>
-            {/* <div className="hidden sm:block">
-              <p className="text-xs font-semibold text-gray-700">{admin?.email?.split("@")[0] || "Admin"}</p>
-              <p className="text-[10px] text-gray-400">Admin</p>
-            </div> */}
-            <div className="relative group">
-              <div className="hidden sm:block cursor-pointer">
-                <p className="text-xs font-semibold text-gray-700">
-                  {admin?.email?.split("@")[0] || "Admin"}
-                </p>
-                <p className="text-[10px] text-gray-400">Admin</p>
-              </div>
-
-              <div className="absolute right-0 mt-2 w-40 bg-white border border-gray-100 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                <button
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-500 hover:bg-red-50 rounded-xl transition"
-                >
-                  <FiLogOut size={16} />
+            <details className="relative">
+              <summary aria-label="Admin account" className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-1 focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-orange-400 text-sm font-bold text-white">{firstLetter}</span>
+                <span className="hidden min-w-0 max-w-36 sm:block">
+                  <span className="block truncate text-xs font-semibold text-gray-700">{admin?.email?.split("@")[0] || "Admin"}</span>
+                  <span className="block text-[10px] text-gray-400">Admin</span>
+                </span>
+              </summary>
+              <div className="absolute right-0 z-50 mt-1 w-40 rounded-xl border border-gray-100 bg-white shadow-lg">
+                <button type="button" onClick={handleLogout} className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-sm text-red-500 transition hover:bg-red-50">
+                  <FiLogOut size={16} aria-hidden="true" />
                   Logout
                 </button>
               </div>
-            </div>
+            </details>
 
           </div>
         </div>

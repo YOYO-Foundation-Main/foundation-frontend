@@ -28,7 +28,7 @@ import { FiHeart, FiTrendingUp, FiCheckCircle, FiClock, FiXCircle } from "react-
 export default function DonationsStats({ stats }: any) {
   if (!stats) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
         {[...Array(5)].map((_, i) => (
           <div key={i} className="bg-white rounded-3xl border border-gray-100 p-5 space-y-3">
             <div className="w-9 h-9 rounded-xl bg-gray-100 animate-pulse" />
@@ -97,13 +97,13 @@ export default function DonationsStats({ stats }: any) {
     <div className="space-y-3">
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
         {cards.map((c, i) => {
           const Icon = c.icon;
           return (
             <div
               key={i}
-              className={`bg-white rounded-2xl border border-gray-100 border-l-4 ${c.accent} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 p-4 flex flex-col gap-3`}
+              className={`bg-white rounded-2xl border border-gray-100 border-l-4 ${c.accent} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 p-3 sm:p-4 flex min-w-0 flex-col gap-3`}
             >
               {/* Icon */}
               <div className={`w-9 h-9 rounded-xl ${c.iconBg} flex items-center justify-center shrink-0`}>
@@ -115,7 +115,7 @@ export default function DonationsStats({ stats }: any) {
                 <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest leading-none mb-1.5">
                   {c.label}
                 </p>
-                <p className={`text-xl font-extrabold tracking-tight leading-none ${c.valuColor}`}>
+                <p className={`break-words text-lg font-extrabold tracking-tight leading-none sm:text-xl ${c.valuColor}`}>
                   {c.value}
                 </p>
               </div>

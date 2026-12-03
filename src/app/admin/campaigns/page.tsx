@@ -365,7 +365,7 @@ export default function AdminCampaignsPage() {
 
               return (
                 <div key={c.id} onClick={() => setSelectedId(c.id)}
-                  className={`flex items-center gap-4 px-5 py-4 cursor-pointer transition border-b border-gray-50 last:border-0 ${isSelected ? "bg-blue-50/60" : "hover:bg-gray-50"
+                  className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-4 sm:flex sm:gap-4 sm:px-5 cursor-pointer transition border-b border-gray-50 last:border-0 ${isSelected ? "bg-blue-50/60" : "hover:bg-gray-50"
                     }`}
                 >
                   <div className="w-16 h-12 rounded-xl overflow-hidden shrink-0 bg-gray-100 flex items-center justify-center">
@@ -375,7 +375,7 @@ export default function AdminCampaignsPage() {
                     }
                   </div>
 
-                  <div className="flex-1 min-w-0">
+                  <div className="col-span-2 min-w-0 flex-1">
                     <span className="text-[10px] bg-blue-50 text-blue-500 px-2 py-0.5 rounded-full border border-blue-100">
                       {c.cause?.name || "General"}
                     </span>
@@ -407,7 +407,7 @@ export default function AdminCampaignsPage() {
                     </button>
                   </div> */}
 
-                  <div className="flex items-center gap-3 mb-1">
+                  <div className="col-span-2 flex min-w-0 items-center gap-2 sm:mb-1 sm:gap-3">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -415,7 +415,7 @@ export default function AdminCampaignsPage() {
                         setFeaturedConfirmOpen(true);
                       }}
                       title={c.isFeatured ? "Remove from featured" : "Mark as featured"}
-                      className={`relative w-13 h-7 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-1 ${c.isFeatured
+                      className={`relative w-13 h-7 shrink-0 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-1 ${c.isFeatured
                         ? "bg-amber-400 focus:ring-amber-300"
                         : "bg-slate-200 focus:ring-slate-300"
                         }`}
@@ -574,7 +574,7 @@ export default function AdminCampaignsPage() {
 
         {/* ── RIGHT: Detail Panel with Products ── */}
         {selected && (
-          <div className="w-full shrink-0 rounded-xl border border-gray-200 bg-white xl:sticky xl:top-0 xl:max-h-[calc(100vh-140px)] xl:w-[380px] xl:overflow-y-auto">
+          <div className="w-full shrink-0 rounded-xl border border-gray-200 bg-white xl:sticky xl:top-14 xl:max-h-[calc(100dvh-140px)] xl:w-[380px] xl:overflow-y-auto">
 
             <div className="flex items-center justify-between p-4 border-b border-gray-100 sticky top-0 bg-white z-10">
               <span

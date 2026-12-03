@@ -91,7 +91,7 @@ export default function PlatformSettingsPage() {
     }
 
     return (
-        <div className="p-6 md:p-8 max-w-4xl mx-auto">
+        <div className="mx-auto max-w-4xl p-3 sm:p-6 md:p-8">
 
             {/* Page Header */}
             <div className="mb-8 flex items-start gap-4">
@@ -159,7 +159,7 @@ export default function PlatformSettingsPage() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <div className="relative flex-1 max-w-xs">
+                        <div className="relative min-w-0 flex-1 max-w-xs">
                             <input
                                 type="number"
                                 min={0}
@@ -251,7 +251,7 @@ export default function PlatformSettingsPage() {
                 </div>
 
                 {/* Save Button */}
-                <div className="flex items-center justify-end gap-3 pt-1">
+                <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
                     <button
                         type="button"
                         onClick={loadSettings}

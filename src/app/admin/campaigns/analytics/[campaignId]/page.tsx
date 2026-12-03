@@ -190,13 +190,13 @@ export default function CampaignAnalyticsPage() {
   const remaining = campaign.goalAmount - campaign.raisedAmount;
 
   return (
-    <div className="w-full h-full bg-gray-50 p-5 flex flex-col gap-4 overflow-hidden">
+    <div className="flex min-w-0 w-full flex-col gap-4 bg-gray-50 p-3 sm:p-5">
 
       {/* ══ ROW 1: Hero + Stats ══ */}
-      <div className="flex gap-4 shrink-0">
+      <div className="flex min-w-0 shrink-0 flex-col gap-4 xl:flex-row">
 
         {/* Hero — indigo → violet gradient */}
-        <div className="relative rounded-2xl p-5 flex flex-col justify-between w-72 shrink-0 overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-600">
+        <div className="relative rounded-2xl p-4 sm:p-5 flex min-w-0 flex-col justify-between xl:w-72 xl:shrink-0 overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-600">
           <div className="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10 pointer-events-none" />
           <div className="absolute -bottom-8 left-8 w-28 h-28 rounded-full bg-white/5 pointer-events-none" />
 
@@ -208,7 +208,7 @@ export default function CampaignAnalyticsPage() {
               {campaign.title}
             </h1>
 
-            <div className="flex items-baseline gap-1.5 mb-3">
+            <div className="mb-3 flex flex-wrap items-baseline gap-1.5">
               <span className="text-white text-2xl font-semibold tracking-tight">
                 {fmt(campaign.raisedAmount)}
               </span>
@@ -235,7 +235,7 @@ export default function CampaignAnalyticsPage() {
         </div>
 
         {/* Stats 3×2 — last tile is teal completion */}
-        <div className="flex-1 grid grid-cols-3 grid-rows-2 gap-3">
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 min-[380px]:grid-cols-2 md:grid-cols-3">
           <StatCard label="Total donations" value={stats.totalDonations} />
           <StatCard label="Revenue raised" value={stats.totalAmount} isCurrency highlight />
           <StatCard label="Unique donors" value={stats.totalDonors} />
@@ -322,7 +322,7 @@ export default function CampaignAnalyticsPage() {
       </div>
 
       {/* ══ ROW 3: Top Donors (left) + Recent Donations (right) ══ */}
-      <div className="flex gap-4 flex-1 min-h-0">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 lg:flex-row">
 
         {/* Top Donors */}
         <div className="bg-white border border-gray-100 rounded-2xl flex flex-col flex-1 min-w-0 overflow-hidden">

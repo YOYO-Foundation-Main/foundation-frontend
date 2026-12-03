@@ -133,7 +133,7 @@ function CategoryModal({ mode, category, onClose, onSaved }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+      <div className="bg-white w-full max-w-lg max-h-[calc(100dvh-2rem)] rounded-2xl shadow-2xl overflow-y-auto overscroll-contain">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
           <div className="flex items-center gap-3">
@@ -151,7 +151,7 @@ function CategoryModal({ mode, category, onClose, onSaved }: {
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5">
+        <div className="space-y-5 p-4 sm:p-6">
           {/* Image upload */}
           <div>
             <label className="text-sm font-semibold text-gray-700 block mb-2">Category Image <span className="text-gray-400 text-xs font-normal">(optional)</span></label>
@@ -395,7 +395,7 @@ export default function ProductCategoriesPage() {
 
         {/* ── Loading skeletons ── */}
         {loading && (
-          <div className={viewMode === "grid" ? "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" : "space-y-3"}>
+          <div className={viewMode === "grid" ? "grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "space-y-3"}>
             {[...Array(8)].map((_, i) => (
               <div key={i} className={`rounded-2xl bg-white border border-gray-100 animate-pulse ${viewMode === "grid" ? "h-64" : "h-16"}`} />
             ))}
@@ -425,7 +425,7 @@ export default function ProductCategoriesPage() {
 
         {/* ── Grid view ── */}
         {!loading && filtered.length > 0 && viewMode === "grid" && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
             {filtered.map((category) => (
               <CategoryGridCard
                 key={category.id}

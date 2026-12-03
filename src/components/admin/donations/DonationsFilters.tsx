@@ -83,7 +83,7 @@ export default function DonationsFilters({ filters, setFilters }: any) {
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm px-5 py-4">
+    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm px-3 py-4 sm:px-5">
       <div className="flex flex-wrap items-center gap-3">
 
         {/* Filter label */}
@@ -97,7 +97,7 @@ export default function DonationsFilters({ filters, setFilters }: any) {
         </div>
 
         {/* Search */}
-        <div className="relative flex-1 min-w-[180px] max-w-xs">
+        <div className="relative min-w-0 flex-1 basis-44 sm:max-w-xs">
           <FiSearch
             size={13}
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
@@ -139,36 +139,38 @@ export default function DonationsFilters({ filters, setFilters }: any) {
         </div>
 
         {/* Date range */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="relative">
+        <div className="grid w-full min-w-0 grid-cols-1 gap-2 min-[460px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] min-[460px]:items-center xl:w-auto">
+          <div className="relative min-w-0">
             <FiCalendar
               size={13}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
             />
             <input
               type="date"
+              aria-label="From date"
               value={filters.fromDate || ""}
               onChange={(e) =>
                 setFilters((p: any) => ({ ...p, fromDate: e.target.value }))
               }
-              className="bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-3 py-2.5 text-sm text-gray-700 outline-none focus:border-rose-300 focus:ring-2 focus:ring-rose-50 transition cursor-pointer"
+              className="w-full min-w-0 bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-3 py-2.5 text-sm text-gray-700 outline-none focus:border-rose-300 focus:ring-2 focus:ring-rose-50 transition cursor-pointer"
             />
           </div>
 
           <span className="text-xs text-gray-400 font-medium shrink-0">to</span>
 
-          <div className="relative">
+          <div className="relative min-w-0">
             <FiCalendar
               size={13}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
             />
             <input
               type="date"
+              aria-label="To date"
               value={filters.toDate || ""}
               onChange={(e) =>
                 setFilters((p: any) => ({ ...p, toDate: e.target.value }))
               }
-              className="bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-3 py-2.5 text-sm text-gray-700 outline-none focus:border-rose-300 focus:ring-2 focus:ring-rose-50 transition cursor-pointer"
+              className="w-full min-w-0 bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-3 py-2.5 text-sm text-gray-700 outline-none focus:border-rose-300 focus:ring-2 focus:ring-rose-50 transition cursor-pointer"
             />
           </div>
         </div>

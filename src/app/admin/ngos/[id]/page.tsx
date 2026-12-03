@@ -1082,7 +1082,7 @@ export default function SingleNgoPage() {
       <div className="min-h-screen bg-slate-50">
 
         {/* ── TOP HEADER ── */}
-        <div className="border-b border-slate-200 bg-white sticky top-0 z-30">
+        <div className="border-b border-slate-200 bg-white">
           <div className="h-1 bg-gradient-to-r from-red-600 via-red-500 to-orange-400" />
           <div className="mx-auto max-w-9xl px-4 py-5 sm:px-6">
             <button
@@ -1111,7 +1111,7 @@ export default function SingleNgoPage() {
                   </div>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
                     <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{ngo.district}, {ngo.state}</span>
-                    <span className="flex items-center gap-1"><Mail className="h-3 w-3" />{ngo.email}</span>
+                    <span className="flex min-w-0 items-center gap-1"><Mail className="h-3 w-3 shrink-0" /><span className="min-w-0 break-all">{ngo.email}</span></span>
                     <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{ngo.mobile}</span>
                     <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />
                       {new Date(ngo.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
@@ -1147,10 +1147,10 @@ export default function SingleNgoPage() {
             ))}
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
 
             {/* ── LEFT / MAIN COL ── */}
-            <div className="space-y-6 lg:col-span-2">
+            <div className="min-w-0 space-y-6 lg:col-span-2">
 
               {/* NGO Information */}
               <Section icon={<Building2 className="h-4.5 w-4.5 text-red-600" />} title="NGO Information">

@@ -315,7 +315,7 @@ function NewsFormModal({
                 </div>
 
                 {/* Scrollable body */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-5">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-5">
 
                     {/* Title */}
                     <div>
@@ -475,7 +475,7 @@ function NewsFormModal({
                 </div>
 
                 {/* Footer */}
-                <div className="shrink-0 px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-4 py-4 sm:px-6">
                     <p className="text-xs text-slate-400">
                         {isEdit ? "Changes saved immediately after clicking Update" : "Slug auto-generated from title"}
                     </p>
@@ -536,7 +536,7 @@ function StatCard({
 
 function SkeletonRow() {
     return (
-        <div className="flex items-center gap-4 px-6 py-4 border-b border-slate-50 animate-pulse">
+        <div className="flex min-w-0 flex-wrap items-center gap-3 border-b border-slate-50 px-3 py-4 animate-pulse sm:gap-4 sm:px-6">
             <div className="w-14 h-10 rounded-lg bg-slate-200 shrink-0" />
             <div className="flex-1 space-y-2">
                 <div className="h-3 w-48 bg-slate-200 rounded" />
@@ -774,7 +774,7 @@ export default function AdminNewsPage() {
                 </div>
 
                 {/* Search */}
-                <div className="relative flex-1 min-w-[200px]">
+                <div className="relative min-w-0 flex-1 basis-48">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                     <input
                         value={search}
@@ -799,7 +799,7 @@ export default function AdminNewsPage() {
 
                 {/* Table header — desktop */}
                 {!loading && filtered.length > 0 && (
-                    <div className="hidden md:grid grid-cols-[auto_1fr_auto_auto_auto_auto] gap-4 px-6 py-3 bg-slate-50 border-b border-slate-100">
+                    <div className="hidden xl:grid grid-cols-[auto_minmax(0,1fr)_auto_auto_auto_auto] gap-4 px-6 py-3 bg-slate-50 border-b border-slate-100">
                         <div className="w-14" />
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Article</p>
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider w-24 text-center">Status</p>
@@ -847,7 +847,7 @@ export default function AdminNewsPage() {
                 {!loading && filtered.map((item) => (
                     <div
                         key={item.id}
-                        className="flex flex-col sm:flex-row md:grid md:grid-cols-[auto_1fr_auto_auto_auto_auto] md:items-center gap-3 md:gap-4 px-6 py-4 border-b border-slate-50 last:border-0 hover:bg-slate-50/60 transition"
+                        className="flex flex-col gap-3 px-3 py-4 sm:flex-row sm:px-6 xl:grid xl:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto_auto] xl:items-center xl:gap-4 border-b border-slate-50 last:border-0 hover:bg-slate-50/60 transition"
                     >
                         {/* Thumbnail */}
                         <div className="w-14 h-10 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
@@ -873,30 +873,30 @@ export default function AdminNewsPage() {
                                     {item.category}
                                 </span>
                                 {/* Mobile: show status inline */}
-                                <span className="md:hidden">
+                                <span className="xl:hidden">
                                     <StatusBadge published={item.isPublished} />
                                 </span>
                             </div>
                         </div>
 
                         {/* Status — desktop */}
-                        <div className="hidden md:flex w-24 justify-center">
+                        <div className="hidden xl:flex w-24 justify-center">
                             <StatusBadge published={item.isPublished} />
                         </div>
 
                         {/* Read time */}
-                        <div className="hidden md:flex w-20 justify-center items-center gap-1 text-xs text-slate-500">
+                        <div className="hidden xl:flex w-20 justify-center items-center gap-1 text-xs text-slate-500">
                             <Clock className="h-3 w-3" />
                             {item.readTimeMinutes} min
                         </div>
 
                         {/* Published date */}
-                        <div className="hidden md:block w-28 text-center">
+                        <div className="hidden xl:block w-28 text-center">
                             <span className="text-xs text-slate-500">{fmtDate(item.publishedAt)}</span>
                         </div>
 
                         {/* Actions */}
-                        <div className="flex items-center gap-2 md:w-28 md:justify-end shrink-0">
+                        <div className="flex items-center gap-2 xl:w-28 xl:justify-end shrink-0">
                             {/* Quick publish toggle */}
                             <button
                                 onClick={() => handleTogglePublish(item)}

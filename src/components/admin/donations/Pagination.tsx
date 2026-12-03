@@ -56,7 +56,7 @@ export default function Pagination({ pagination, setFilters }: any) {
   const pageNumbers = getPageNumbers();
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-3xl border border-gray-100 shadow-sm px-5 py-3.5">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-3xl border border-gray-100 shadow-sm px-3 py-3.5 sm:px-5">
 
       {/* Left — record info */}
       <p className="text-xs text-gray-400 font-medium">
@@ -74,7 +74,7 @@ export default function Pagination({ pagination, setFilters }: any) {
       </p>
 
       {/* Right — controls */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-1.5 sm:w-auto sm:justify-center">
 
         {/* Prev */}
         <button
@@ -89,7 +89,7 @@ export default function Pagination({ pagination, setFilters }: any) {
         </button>
 
         {/* Page numbers */}
-        <div className="flex items-center gap-1">
+        <div className="order-last flex w-full flex-wrap items-center justify-center gap-1 md:order-none md:w-auto">
           {pageNumbers.map((p, i) =>
             p === "..." ? (
               <span key={`ellipsis-${i}`} className="w-8 text-center text-xs text-gray-400 font-medium">

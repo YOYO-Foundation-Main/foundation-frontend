@@ -50,7 +50,7 @@ export default function DonationsTable({ data, loading }: any) {
         return (
             <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm">
                 {/* Header skeleton */}
-                <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+                <div className="border-b border-gray-100 px-3 py-5 flex items-center justify-between gap-2 sm:px-6">
                     <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-xl bg-rose-50 animate-pulse" />
                         <div className="space-y-1.5">
@@ -129,8 +129,8 @@ export default function DonationsTable({ data, loading }: any) {
             </div>
 
             {/* ── Table ── */}
-            <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+            <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-rose-500" tabIndex={0} role="region" aria-label="Donations results">
+                <table className="w-full min-w-[670px] text-sm">
                     <thead>
                         <tr className="bg-gray-50/80">
                             <th className="px-6 py-3.5 text-left">

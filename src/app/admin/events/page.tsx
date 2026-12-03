@@ -577,7 +577,7 @@ export default function AdminEventsPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 xl:gap-4">
         <StatCard label="Total Events" value={events.length} icon={<CalendarDays className="h-5 w-5 text-blue-600" />} accent="bg-blue-50" />
         <StatCard label="Pending Approval" value={totalPending} icon={<Clock className="h-5 w-5 text-amber-600" />} accent="bg-amber-50" />
         <StatCard label="Approved / Live" value={totalApproved} icon={<CheckCircle2 className="h-5 w-5 text-emerald-600" />} accent="bg-emerald-50" />
@@ -587,15 +587,15 @@ export default function AdminEventsPage() {
 
       {/* Filter tabs + Search */}
       <div className="flex flex-wrap gap-3 mb-5">
-        <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+        <div className="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
           {TABS.map((t) => (
             <button key={t.key} onClick={() => setStatusFilter(t.key)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${statusFilter === t.key ? t.active : t.cls}`}>
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition sm:px-3.5 ${statusFilter === t.key ? t.active : t.cls}`}>
               {t.label}
             </button>
           ))}
         </div>
-        <div className="relative flex-1 min-w-[200px]">
+        <div className="relative min-w-0 flex-1 basis-48">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
           <input value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by title, location, category, NGO…"

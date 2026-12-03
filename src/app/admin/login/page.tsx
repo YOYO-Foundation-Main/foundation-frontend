@@ -69,7 +69,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex overflow-hidden bg-[#FAFAF8]">
+    <div className="flex min-h-dvh bg-[#FAFAF8]">
 
       {/* ── Left Panel ── */}
       <div className="hidden lg:flex flex-col justify-between w-[52%] bg-[#D2252B] relative overflow-hidden px-14 py-12">
@@ -148,14 +148,14 @@ export default function AdminLoginPage() {
       </div>
 
       {/* ── Right Panel ── */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-[#FAFAF8]">
+      <div className="flex min-w-0 flex-1 items-center justify-center bg-[#FAFAF8] px-4 py-7 sm:px-6 sm:py-12">
         <div
           className={`w-full max-w-[420px] transition-all duration-700 ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
           style={{ transitionDelay: "150ms" }}
         >
 
           {/* Mobile logo */}
-          <div className="flex items-center gap-2 mb-10 lg:hidden">
+          <div className="mb-6 flex items-center gap-2 sm:mb-10 lg:hidden">
             <div className="w-8 h-8 rounded-lg bg-[#D2252B] flex items-center justify-center">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <path d="M12 2L2 7l10 5 10-5-10-5z" fill="white" />
@@ -166,7 +166,7 @@ export default function AdminLoginPage() {
           </div>
 
           {/* Heading */}
-          <div className="mb-10">
+          <div className="mb-6 sm:mb-10">
             <h1
               className="text-3xl font-bold text-gray-900 mb-2"
               style={{ fontFamily: "'Playfair Display', serif", letterSpacing: "-0.02em" }}

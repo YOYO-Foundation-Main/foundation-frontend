@@ -89,7 +89,7 @@ function ToastNotification({
  
   return (
     <div
-      className={`relative flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg overflow-hidden min-w-[300px] max-w-sm animate-in slide-in-from-right-5 ${s.wrapper}`}
+      className={`relative flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg overflow-hidden w-full max-w-sm sm:w-80 animate-in slide-in-from-right-5 ${s.wrapper}`}
     >
       {s.icon}
       <p className="text-sm font-medium flex-1">{toast.message}</p>
@@ -178,19 +178,19 @@ function StatusBadge({ status }: { status: string }) {
 // ─── Skeleton Loader ──────────────────────────────────────────────────────────
 function SkeletonCard() {
   return (
-    <div className="rounded-2xl border bg-white p-6 shadow-sm animate-pulse">
+    <div className="rounded-2xl border bg-white p-4 shadow-sm animate-pulse sm:p-6">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="flex-1 space-y-4">
-          <div className="flex gap-3">
-            <div className="h-7 w-48 rounded-lg bg-gray-100" />
+        <div className="min-w-0 flex-1 space-y-4">
+          <div className="flex flex-wrap gap-3">
+            <div className="h-7 w-48 max-w-full rounded-lg bg-gray-100" />
             <div className="h-7 w-20 rounded-full bg-gray-100" />
             <div className="h-7 w-24 rounded-full bg-gray-100" />
           </div>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="space-y-2">
-                <div className="h-3 w-20 rounded bg-gray-100" />
-                <div className="h-4 w-28 rounded bg-gray-100" />
+                <div className="h-3 w-20 max-w-full rounded bg-gray-100" />
+                <div className="h-4 w-28 max-w-full rounded bg-gray-100" />
               </div>
             ))}
           </div>
@@ -276,14 +276,14 @@ export default function AdminNgosPage() {
   return (
     <div className="min-h-screen bg-[#f8f7f4] font-sans mx-auto w-full max-w-8xl">
       {/* ── Toast Container ── */}
-      <div className="fixed top-5 right-5 z-50 flex flex-col gap-2">
+      <div className="fixed inset-x-3 top-4 z-50 flex flex-col items-end gap-2 sm:left-auto sm:right-5">
         {toasts.map((t) => (
           <ToastNotification key={t.id} toast={t} onClose={removeToast} />
         ))}
       </div>
  
       {/* ── Header ── */}
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/80 backdrop-blur-md">
+      <header className="border-b border-gray-200 bg-white/80 backdrop-blur-md">
         <div className="mx-auto max-w-9xl px-4 sm:px-6 lg:px-8 py-5">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             {/* Title */}
@@ -302,7 +302,7 @@ export default function AdminNgosPage() {
             </div>
  
             {/* Stats */}
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
               {stats.map((s) => (
                 <StatCard
                   key={s.label}
@@ -328,7 +328,7 @@ export default function AdminNgosPage() {
               placeholder="Search by NGO name…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-56 bg-transparent text-sm outline-none placeholder:text-gray-400"
+              className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-gray-400"
             />
             {search && (
               <button
@@ -379,7 +379,7 @@ export default function AdminNgosPage() {
  
         {/* NGO List */}
         {loading ? (
-          <div className="grid gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-4">
             {[...Array(4)].map((_, i) => (
               <SkeletonCard key={i} />
             ))}
@@ -405,11 +405,11 @@ export default function AdminNgosPage() {
             )}
           </div>
         ) : (
-          <div className="grid gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-4">
             {filteredNgos.map((ngo) => (
               <div
                 key={ngo.id}
-                className="group relative rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md hover:border-red-200 sm:p-6"
+                className="group relative min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md hover:border-red-200 sm:p-6"
               >
                 {/* Top Row */}
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
@@ -420,7 +420,7 @@ export default function AdminNgosPage() {
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50">
                         <Building2 className="h-4 w-4 text-red-500" />
                       </div>
-                      <h2 className="text-base font-bold text-gray-900 sm:text-lg truncate">
+                      <h2 className="min-w-0 max-w-full break-words text-base font-bold text-gray-900 sm:text-lg">
                         {ngo.ngoName}
                       </h2>
                       {ngo.isVerified && (
@@ -433,7 +433,7 @@ export default function AdminNgosPage() {
                     </div>
  
                     {/* Meta Info Grid */}
-                    <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+                    <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-4 sm:gap-x-6">
                       <div>
                         <p className="text-[11px] font-medium uppercase tracking-wider text-gray-400">
                           Reg. Type
@@ -461,7 +461,7 @@ export default function AdminNgosPage() {
                         </p>
                       </div>
                       <div>
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-gray-400">
+                        <p className="break-words text-[11px] font-medium uppercase tracking-wider text-gray-400">
                           Representatives
                         </p>
                         <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-gray-700">
@@ -473,7 +473,7 @@ export default function AdminNgosPage() {
  
                     {/* Contact Row */}
                     <div className="mt-3 flex flex-wrap gap-4 text-xs text-gray-400">
-                      <span>{ngo.email}</span>
+                      <span className="min-w-0 break-all">{ngo.email}</span>
                       <span>{ngo.mobile}</span>
                       {ngo.bank && (
                         <span className="flex items-center gap-1">

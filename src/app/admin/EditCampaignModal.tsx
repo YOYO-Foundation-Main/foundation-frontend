@@ -835,7 +835,7 @@ export default function EditCampaignModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl">
+      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[calc(100dvh-2rem)] flex flex-col shadow-2xl">
 
         {/* ── Header ── */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
@@ -854,11 +854,11 @@ export default function EditCampaignModal({
         </div>
 
         {/* ── Scrollable body ── */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-6 space-y-8">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="space-y-6 p-4 sm:space-y-8 sm:p-6">
 
             {/* ── SECTION: Campaign Basics ── */}
-            <div className="flex gap-8">
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:gap-8">
               <SectionHeader
                 title="Campaign Basics"
                 description="Update your campaign's core information."
@@ -904,7 +904,7 @@ export default function EditCampaignModal({
                 </Field>
 
                 {/* Title + Cause */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
                   <Field label="Title" required>
                     <input
                       type="text"
@@ -946,14 +946,14 @@ export default function EditCampaignModal({
             <div className="border-t border-slate-100" />
 
             {/* ── SECTION: Admin Controls ── */}
-            <div className="flex gap-8">
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:gap-8">
               <SectionHeader
                 title="Admin Controls"
                 description="Status, approval, and visibility settings. Only admins can change these."
               />
               <div className="flex-1 space-y-4">
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
                   <Field label="Campaign Status">
                     <select
                       value={form.status}
@@ -1005,13 +1005,13 @@ export default function EditCampaignModal({
             <div className="border-t border-slate-100" />
 
             {/* ── SECTION: Timeline ── */}
-            <div className="flex gap-8">
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:gap-8">
               <SectionHeader
                 title="Timeline"
                 description="Set the campaign start and end dates."
               />
               <div className="flex-1 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
                   <Field label="Start Date" required>
                     <input
                       type="date"
@@ -1035,7 +1035,7 @@ export default function EditCampaignModal({
             <div className="border-t border-slate-100" />
 
             {/* ── SECTION: Products ── */}
-            <div className="flex gap-8">
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:gap-8">
               <SectionHeader
                 title="Products"
                 description="The goal amount is auto-calculated from selected products."
@@ -1214,7 +1214,7 @@ export default function EditCampaignModal({
             <div className="border-t border-slate-100" />
 
             {/* ── SECTION: Story / Description ── */}
-            <div className="flex gap-8">
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:gap-8">
               <SectionHeader
                 title="Story"
                 description="The full campaign description shown to donors."
@@ -1236,7 +1236,7 @@ export default function EditCampaignModal({
         </div>
 
         {/* ── Footer ── */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl shrink-0">
           <p className="text-xs text-slate-400">
             Goal auto-calculated from {cart.length} product{cart.length !== 1 ? "s" : ""}
           </p>
