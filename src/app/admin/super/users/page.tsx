@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   FiActivity,
+  FiArrowDown,
   FiAlertTriangle,
   FiBarChart2,
   FiCheckCircle,
   FiHeart,
   FiInbox,
+  FiPieChart,
   FiRefreshCw,
   FiSearch,
   FiTrendingUp,
@@ -320,7 +322,7 @@ function Bar({ value, tone = "brand", height = "h-2" }: { value: number; tone?: 
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-xl border border-gray-200 bg-white shadow-sm ${className}`}>{children}</div>
+    <div className={`min-w-0 rounded-2xl border border-gray-200/90 bg-white shadow-[0_6px_20px_-16px_rgba(15,23,42,0.4)] ${className}`}>{children}</div>
   );
 }
 
@@ -338,11 +340,11 @@ function SectionHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600">
+        <div aria-hidden="true" className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-red-50 text-red-700 ring-1 ring-inset ring-red-100">
           {icon}
         </div>
         <div>
-          <h2 className="text-base font-semibold text-gray-900 sm:text-lg">{title}</h2>
+          <h2 className="text-base font-bold tracking-tight text-gray-950 sm:text-lg">{title}</h2>
           {subtitle ? <p className="text-sm text-gray-500">{subtitle}</p> : null}
         </div>
       </div>
@@ -506,115 +508,118 @@ function EmptyState({ onRefresh }: { onRefresh: () => void }) {
 /*                         SECTION 1 — EXECUTIVE SUMMARY                      */
 /* -------------------------------------------------------------------------- */
 
-function HeroCard({
-  label,
-  value,
-  sub,
-  icon,
-  progress,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  icon: ReactNode;
-  progress?: number;
-}) {
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-red-100 bg-gradient-to-br from-white via-white to-red-50 p-5 shadow-sm">
-      <div className="absolute inset-x-0 top-0 h-1 bg-red-600" />
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{label}</p>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-inset ring-red-100">
-          {icon}
-        </div>
-      </div>
-      <p className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">{value}</p>
-      {sub ? <p className="mt-1 text-sm text-gray-500">{sub}</p> : null}
-      {typeof progress === "number" ? (
-        <div className="mt-3">
-          <Bar value={progress} tone="brand" height="h-2" />
-        </div>
-      ) : null}
-    </div>
-  );
-}
+function PrimaryMetrics({ summary }: { summary: ExecutiveSummary }) {
+  const metrics = [
+    {
+      label: "Total users",
+      value: formatInt(summary.totalUsers),
+      context: `${formatInt(summary.newUsersLast30Days)} joined in the last 30 days`,
+      icon: <FiUsers className="size-[18px]" />,
+    },
+    {
+      label: "Total donation amount",
+      value: formatINR(summary.totalDonationAmount),
+      context: `${formatInt(summary.totalDonationTransactions)} transactions · avg ${formatINR(summary.averageDonation)}`,
+      icon: <FaRupeeSign className="size-[17px]" />,
+    },
+    {
+      label: "Repeat donor rate",
+      value: formatPct(summary.repeatDonorRate),
+      context: `${formatInt(summary.repeatDonors)} of ${formatInt(summary.totalDonors)} donors gave more than once`,
+      icon: <FiTrendingUp className="size-[18px]" />,
+    },
+  ];
 
-function Kpi({ label, value, sub, icon }: { label: string; value: string; sub?: string; icon: ReactNode }) {
   return (
-    <Card className="border-l-4 border-l-red-600 p-4">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-        <div className="text-red-600">{icon}</div>
-      </div>
-      <p className="mt-2 text-2xl font-semibold text-gray-900">{value}</p>
-      {sub ? <p className="mt-0.5 text-xs text-gray-500">{sub}</p> : null}
-    </Card>
-  );
-}
-
-function MiniKpi({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2.5">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="mt-0.5 text-base font-semibold text-gray-900">{value}</p>
-    </div>
+    <dl className="relative grid divide-y divide-white/10 border-t border-white/10 bg-black/20 md:grid-cols-3 md:divide-x md:divide-y-0">
+      {metrics.map(({ label, value, context, icon }) => (
+        <div key={label} className="flex min-w-0 items-start justify-between gap-3 px-4 py-4 sm:px-6 md:px-4 lg:px-5 xl:px-7 xl:py-5">
+          <div className="min-w-0">
+            <dt className="text-xs font-semibold text-gray-300 sm:text-sm">{label}</dt>
+            <dd className="mt-1.5 break-words text-3xl font-bold leading-none tracking-tight text-white tabular-nums xl:text-[2.5rem]">
+              {value}
+            </dd>
+            <dd className="mt-2 text-xs leading-relaxed text-gray-300">{context}</dd>
+          </div>
+          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-400/25">
+            {icon}
+          </span>
+        </div>
+      ))}
+    </dl>
   );
 }
 
 function ExecutiveSummarySection({ s }: { s: ExecutiveSummary }) {
   const total = num(s.totalUsers);
   const activePct = total > 0 ? (num(s.activeUsers) / total) * 100 : 0;
+  const snapshots = [
+    { label: "Active users", value: formatInt(s.activeUsers), detail: `${formatPct(activePct)} of all users`, icon: FiActivity },
+    { label: "Donors", value: formatInt(s.totalDonors), detail: null, icon: FiHeart },
+    { label: "Volunteers", value: formatInt(s.totalVolunteers), detail: null, icon: FiUserCheck },
+    { label: "NGO users", value: formatInt(s.totalNgoUsers), detail: `${formatInt(s.verifiedNgoUsers)} verified`, icon: FaHandHoldingHeart },
+    { label: "High-value donors", value: formatInt(s.highValueDonors), detail: null, icon: FiZap },
+  ];
+  const breakdowns = [
+    {
+      title: "Account activity",
+      rows: [
+        ["New in 30 days", formatInt(s.newUsersLast30Days)],
+        ["New in 90 days", formatInt(s.newUsersLast90Days)],
+        ["Inactive users", formatInt(s.inactiveUsers)],
+      ],
+    },
+    {
+      title: "Giving",
+      rows: [
+        ["Repeat donors", formatInt(s.repeatDonors)],
+        ["Donation transactions", formatInt(s.totalDonationTransactions)],
+        ["Average donation", formatINR(s.averageDonation)],
+      ],
+    },
+    {
+      title: "NGO verification",
+      rows: [
+        ["Verified NGO users", formatInt(s.verifiedNgoUsers)],
+        ["Pending NGO users", formatInt(s.pendingNgoUsers)],
+      ],
+    },
+  ];
+
   return (
-    <section className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <HeroCard
-          label="Total Users"
-          value={formatInt(s.totalUsers)}
-          sub={`${formatInt(s.newUsersLast30Days)} joined in the last 30 days`}
-          icon={<FiUsers className="h-5 w-5" />}
-          progress={activePct}
-        />
-        <HeroCard
-          label="Total Donation Amount"
-          value={formatINR(s.totalDonationAmount)}
-          sub={`${formatInt(s.totalDonationTransactions)} transactions · avg ${formatINR(s.averageDonation)}`}
-          icon={<FaRupeeSign className="h-5 w-5" />}
-        />
-        <HeroCard
-          label="Repeat Donor Rate"
-          value={formatPct(s.repeatDonorRate)}
-          sub={`${formatInt(s.repeatDonors)} of ${formatInt(s.totalDonors)} donors gave more than once`}
-          icon={<FiTrendingUp className="h-5 w-5" />}
-          progress={num(s.repeatDonorRate)}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
-        <Kpi
-          label="Active Users"
-          value={formatInt(s.activeUsers)}
-          sub={`${formatPct(activePct)} of all users`}
-          icon={<FiActivity className="h-4 w-4" />}
-        />
-        <Kpi label="Donors" value={formatInt(s.totalDonors)} icon={<FiHeart className="h-4 w-4" />} />
-        <Kpi label="Volunteers" value={formatInt(s.totalVolunteers)} icon={<FiUserCheck className="h-4 w-4" />} />
-        <Kpi
-          label="NGO Users"
-          value={formatInt(s.totalNgoUsers)}
-          sub={`${formatInt(s.verifiedNgoUsers)} verified`}
-          icon={<FaHandHoldingHeart className="h-4 w-4" />}
-        />
-        <Kpi label="High Value Donors" value={formatInt(s.highValueDonors)} icon={<FiZap className="h-4 w-4" />} />
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <MiniKpi label="New · 30 days" value={formatInt(s.newUsersLast30Days)} />
-        <MiniKpi label="New · 90 days" value={formatInt(s.newUsersLast90Days)} />
-        <MiniKpi label="Inactive users" value={formatInt(s.inactiveUsers)} />
-        <MiniKpi label="Repeat donors" value={formatInt(s.repeatDonors)} />
-        <MiniKpi label="Donation transactions" value={formatInt(s.totalDonationTransactions)} />
-        <MiniKpi label="Average donation" value={formatINR(s.averageDonation)} />
-        <MiniKpi label="Verified NGO users" value={formatInt(s.verifiedNgoUsers)} />
-        <MiniKpi label="Pending NGO users" value={formatInt(s.pendingNgoUsers)} />
-      </div>
+    <section aria-label="User overview" className="space-y-4">
+      <Card className="overflow-hidden">
+        <dl className="grid grid-cols-2 gap-px bg-gray-200/80 md:grid-cols-3 xl:grid-cols-5">
+          {snapshots.map(({ label, value, detail, icon: Icon }) => (
+            <div key={label} className="relative min-w-0 bg-white p-3 last:col-span-2 sm:p-4 xl:last:col-span-1">
+              <div className="flex items-start justify-between gap-2">
+                <dt className="pt-0.5 text-sm font-medium text-gray-600">{label}</dt>
+                <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-lg bg-red-50 text-red-700">
+                  <Icon className="size-3.5" />
+                </span>
+              </div>
+              <dd className="mt-1.5 text-2xl font-bold leading-tight tracking-tight text-gray-950 tabular-nums">{value}</dd>
+              {detail && <dd className="mt-1 text-xs text-gray-600">{detail}</dd>}
+            </div>
+          ))}
+        </dl>
+      </Card>
+
+      <Card className="grid divide-y divide-gray-100 md:grid-cols-3 md:divide-x md:divide-y-0">
+        {breakdowns.map(({ title, rows }) => (
+          <section key={title} className="min-w-0 px-4 py-3.5 sm:px-5">
+            <h2 className="text-sm font-semibold text-gray-950">{title}</h2>
+            <dl className="mt-2 space-y-1.5">
+              {rows.map(([label, value]) => (
+                <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
+                  <dt className="text-gray-600">{label}</dt>
+                  <dd className="font-semibold text-gray-900 tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </Card>
     </section>
   );
 }
@@ -625,68 +630,122 @@ function ExecutiveSummarySection({ s }: { s: ExecutiveSummary }) {
 
 function SegmentationSection({ seg }: { seg: UserSegments }) {
   const total = Math.max(1, num(seg.total));
-  const items: { label: string; value: number | null | undefined; tone: Tone }[] = [
-    { label: "Donors", value: seg.donors, tone: "brand" },
-    { label: "Repeat donors", value: seg.repeatDonors, tone: "brand" },
-    { label: "High-value donors", value: seg.highValueDonors, tone: "dark" },
-    { label: "Volunteers", value: seg.volunteers, tone: "dark" },
-    { label: "NGO users", value: seg.ngoUsers, tone: "brand" },
-    { label: "Verified NGO users", value: seg.verifiedNgoUsers, tone: "good" },
-    { label: "Pending NGO users", value: seg.pendingNgoUsers, tone: "warn" },
-    { label: "Active users", value: seg.activeUsers, tone: "good" },
-    { label: "Inactive users", value: seg.inactiveUsers, tone: "neutral" },
+  const groups: {
+    title: string;
+    items: { label: string; value: number | null | undefined; tone: Tone }[];
+  }[] = [
+    {
+      title: "Giving",
+      items: [
+        { label: "Donors", value: seg.donors, tone: "brand" },
+        { label: "Repeat donors", value: seg.repeatDonors, tone: "brand" },
+        { label: "High-value donors", value: seg.highValueDonors, tone: "dark" },
+      ],
+    },
+    {
+      title: "Participation",
+      items: [
+        { label: "Volunteers", value: seg.volunteers, tone: "dark" },
+        { label: "NGO users", value: seg.ngoUsers, tone: "brand" },
+        { label: "Verified NGO users", value: seg.verifiedNgoUsers, tone: "good" },
+        { label: "Pending NGO users", value: seg.pendingNgoUsers, tone: "warn" },
+      ],
+    },
+    {
+      title: "Activity",
+      items: [
+        { label: "Active users", value: seg.activeUsers, tone: "good" },
+        { label: "Inactive users", value: seg.inactiveUsers, tone: "dark" },
+      ],
+    },
   ];
+
   return (
-    <Card className="p-5">
+    <Card className="h-full p-4 sm:p-5">
       <SectionHeader
-        icon={<FiBarChart2 className="h-5 w-5" />}
-        title="User Segmentation"
-        subtitle={`${formatInt(seg.total)} users across behavioural segments`}
+        icon={<FiBarChart2 className="size-[18px]" />}
+        title="User segmentation"
+        subtitle={`Share of ${formatInt(seg.total)} users · segments can overlap`}
       />
-      <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-        {items.map((it) => (
-          <div key={it.label}>
-            <div className="mb-1.5 flex items-center justify-between text-sm">
-              <span className="text-gray-600">{it.label}</span>
-              <span className="flex items-center gap-2">
-                <span className="font-semibold text-gray-900">{formatInt(it.value)}</span>
-                <span className="text-xs text-gray-400">{formatPct((num(it.value) / total) * 100)}</span>
-              </span>
-            </div>
-            <Bar value={(num(it.value) / total) * 100} tone={it.tone} />
-          </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
+        {groups.map(({ title, items }) => (
+          <section key={title} className="min-w-0 rounded-xl border border-gray-100 bg-gray-50/80 p-3.5">
+            <h3 className="text-sm font-semibold text-gray-950">{title}</h3>
+            <dl className="mt-3 space-y-3">
+              {items.map(({ label, value, tone }) => {
+                const share = (num(value) / total) * 100;
+                return (
+                  <div key={label}>
+                    <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                      <dt className="text-xs font-medium text-gray-600">{label}</dt>
+                      <dd className="flex items-baseline gap-1.5 text-xs tabular-nums">
+                        <span className="font-semibold text-gray-950">{formatInt(value)}</span>
+                        <span className="text-gray-600">{formatPct(share)}</span>
+                      </dd>
+                    </div>
+                    <div aria-hidden="true">
+                      <Bar value={share} tone={tone} height="h-1.5" />
+                    </div>
+                  </div>
+                );
+              })}
+            </dl>
+          </section>
         ))}
       </div>
     </Card>
   );
 }
 
+const roleColors = ["#e7000b", "#171923", "#f87171", "#6b7280", "#9f1239", "#9ca3af"];
+
 function RoleSection({ roles }: { roles: Record<string, number> }) {
   const entries = Object.entries(roles).sort((a, b) => num(b[1]) - num(a[1]));
-  const total = Math.max(1, entries.reduce((a, [, v]) => a + num(v), 0));
+  const total = entries.reduce((sum, [, count]) => sum + Math.max(0, num(count)), 0);
+  let angle = 0;
+  const slices = entries.map(([role, count], index) => {
+    const share = total > 0 ? (Math.max(0, num(count)) / total) * 100 : 0;
+    const color = roleColors[index % roleColors.length];
+    const start = angle;
+    angle += share;
+    return { role, count, share, color, segment: `${color} ${start}% ${angle}%` };
+  });
+
   return (
-    <Card className="p-5">
+    <Card className="h-full p-4 sm:p-5">
       <SectionHeader
-        icon={<FiUsers className="h-5 w-5" />}
-        title="Role Distribution"
+        icon={<FiPieChart className="size-[18px]" />}
+        title="Role distribution"
         subtitle="Platform accounts by role"
       />
       {entries.length === 0 ? (
         <EmptyNote>No role data available.</EmptyNote>
       ) : (
-        <div className="mt-4 space-y-4">
-          {entries.map(([role, count], i) => (
-            <div key={role}>
-              <div className="mb-1.5 flex items-center justify-between text-sm">
-                <span className="font-medium text-gray-700">{humanize(role)}</span>
-                <span className="flex items-center gap-2">
-                  <span className="font-semibold text-gray-900">{formatInt(count)}</span>
-                  <span className="text-xs text-gray-400">{formatPct((num(count) / total) * 100)}</span>
-                </span>
-              </div>
-              <Bar value={(num(count) / total) * 100} tone={i === 0 ? "brand" : "dark"} height="h-2.5" />
+        <div className="mt-4 grid min-w-0 items-center gap-4 sm:grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-1 2xl:grid-cols-[auto_minmax(0,1fr)]">
+          <div
+            aria-hidden="true"
+            className="mx-auto grid size-28 place-items-center rounded-full sm:size-[7.5rem] xl:size-28"
+            style={{ background: total > 0 ? `conic-gradient(${slices.map((slice) => slice.segment).join(", ")})` : "#e5e7eb" }}
+          >
+            <div className="flex size-[76%] flex-col items-center justify-center rounded-full bg-white">
+              <span className="text-xl font-bold leading-none tracking-tight text-gray-950 tabular-nums">{formatInt(total)}</span>
+              <span className="mt-1 text-[11px] text-gray-600">Accounts</span>
             </div>
-          ))}
+          </div>
+          <dl className="min-w-0 divide-y divide-gray-100" aria-label={`${formatInt(total)} accounts across all roles`}>
+            {slices.map(({ role, count, share, color }) => (
+              <div key={role} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm first:pt-0 last:pb-0">
+                <dt className="flex min-w-0 items-center gap-2 text-gray-700">
+                  <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                  {humanize(role)}
+                </dt>
+                <dd className="flex items-center gap-2 text-right text-xs tabular-nums">
+                  <span className="font-semibold text-gray-950">{formatInt(count)}</span>
+                  <span className="min-w-12 text-gray-600">{formatPct(share)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
     </Card>
@@ -1383,33 +1442,34 @@ function UserTable({
   const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const chip = (active: boolean) =>
-    `whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-      active ? "bg-white text-red-600 shadow-sm" : "text-gray-600 hover:text-gray-900"
+    `min-h-8 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-red-500 ${
+      active ? "bg-gray-950 text-white" : "text-gray-600 hover:bg-white hover:text-gray-900"
     }`;
 
   const selectCls =
-    "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500";
+    "min-h-10 min-w-0 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 sm:w-auto";
 
   return (
     <Card className="p-5">
       <SectionHeader
         icon={<FiUsers className="h-5 w-5" />}
-        title="Full User Intelligence"
+        title="User directory"
         subtitle={`${formatInt(rows.length)} of ${formatInt(users.length)} users`}
       />
 
-      <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative lg:w-80">
+      <div className="mt-4 grid gap-2 rounded-xl border border-gray-100 bg-gray-50/80 p-2 md:flex md:flex-wrap md:items-center md:justify-between">
+        <div className="relative min-w-0 md:flex-1 md:basis-64">
           <FiSearch className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-gray-400" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search email, role or NGO"
-            className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 placeholder-gray-400 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+            aria-label="Search users"
+            className="min-h-10 w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm text-gray-900 placeholder-gray-500 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
           <select value={role} onChange={(e) => setRole(e.target.value)} className={selectCls} aria-label="Filter by role">
             <option value="ALL">All roles</option>
             {roleKeys.map((r) => (
@@ -1435,17 +1495,17 @@ function UserTable({
       </div>
 
       <div className="mt-3 flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex gap-1 overflow-x-auto rounded-lg bg-gray-100 p-1">
-          <button type="button" onClick={() => setEngagement("ALL")} className={chip(engagement === "ALL")}>
+        <div role="group" aria-label="Engagement filters" className="flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
+          <button type="button" aria-pressed={engagement === "ALL"} onClick={() => setEngagement("ALL")} className={chip(engagement === "ALL")}>
             All
           </button>
           {engagementKeys.map((k) => (
-            <button key={k} type="button" onClick={() => setEngagement(k)} className={chip(engagement === k)}>
+            <button key={k} type="button" aria-pressed={engagement === k} onClick={() => setEngagement(k)} className={chip(engagement === k)}>
               {humanize(k)}
             </button>
           ))}
         </div>
-        <div className="flex gap-1 overflow-x-auto rounded-lg bg-gray-100 p-1">
+        <div role="group" aria-label="User type filters" className="flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1">
           {(
             [
               ["all", "All users"],
@@ -1454,16 +1514,28 @@ function UserTable({
               ["ngo", "NGO users"],
             ] as [TypeFilter, string][]
           ).map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setType(k)} className={chip(type === k)}>
+            <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)} className={chip(type === k)}>
               {label}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
+      {pageRows.length === 0 && (
+        <p role="status" className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-8 text-center text-sm text-gray-600">
+          <FiSearch aria-hidden="true" className="size-4 shrink-0 text-red-600" />
+          No users match your filters.
+        </p>
+      )}
+      <div
+        role="region"
+        aria-label="User directory results"
+        tabIndex={0}
+        hidden={pageRows.length === 0}
+        className="mt-4 overflow-x-auto rounded-xl border border-gray-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-500"
+      >
         <table className="w-full min-w-[1500px] text-sm">
-          <thead className="bg-gray-50">
+          <thead className="bg-gray-100/80">
             <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
               <th className="px-4 py-3 font-medium">User</th>
               <th className="px-4 py-3 font-medium">Role</th>
@@ -1484,74 +1556,72 @@ function UserTable({
             </tr>
           </thead>
           <tbody>
-            {pageRows.length === 0 ? (
-              <tr>
-                <td colSpan={16} className="px-4 py-10 text-center text-gray-500">
-                  No users match your filters.
-                </td>
-              </tr>
-            ) : (
-              pageRows.map((u) => {
-                const flags = (u.attentionFlags ?? []).length;
-                const opps = (u.opportunities ?? []).length;
-                return (
-                  <tr
-                    key={u.id}
-                    onClick={() => onOpen(u)}
-                    className="cursor-pointer border-t border-gray-100 hover:bg-red-50/30"
-                  >
-                    <td className="px-4 py-3">
-                      <EmailCell email={u.email} className="max-w-[240px]" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge tone={roleTone(u.role)}>{humanize(u.role)}</Badge>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-600">{formatDate(u.createdAt)}</td>
-                    <td className="px-4 py-3">
-                      <EngagementBadge level={u.engagementLevel} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <ScoreBar score={u.activityScore} />
-                    </td>
-                    <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.donations?.count)}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right font-medium text-gray-900">
-                      {formatINR(u.donations?.totalAmount)}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700">
-                      {formatINR(u.donations?.averageAmount)}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700">
-                      {formatINR(u.donations?.largestAmount)}
-                    </td>
-                    <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.donations?.uniqueCampaigns)}</td>
-                    <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.events?.registrations)}</td>
-                    <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.events?.attended)}</td>
-                    <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.campaigns?.created)}</td>
-                    <td className="max-w-[160px] truncate px-4 py-3 text-gray-700">
-                      {u.ngo?.name?.trim() || "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      {flags > 0 ? (
-                        <Badge tone="warn">
-                          {flags} flag{flags > 1 ? "s" : ""}
-                        </Badge>
-                      ) : (
-                        <span className="text-xs text-gray-400">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      {opps > 0 ? (
-                        <Badge tone="good">
-                          {opps} found
-                        </Badge>
-                      ) : (
-                        <span className="text-xs text-gray-400">—</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
+            {pageRows.map((u) => {
+              const flags = (u.attentionFlags ?? []).length;
+              const opps = (u.opportunities ?? []).length;
+              return (
+                <tr
+                  key={u.id}
+                  onClick={() => onOpen(u)}
+                  className="cursor-pointer border-t border-gray-100 transition-colors even:bg-gray-50/50 hover:bg-red-50/60 focus-within:bg-red-50/60"
+                >
+                  <td className="px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={(event) => { event.stopPropagation(); onOpen(u); }}
+                      className="rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+                    >
+                      <EmailCell email={u.email} className="max-w-[224px]" />
+                    </button>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge tone={roleTone(u.role)}>{humanize(u.role)}</Badge>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-gray-600">{formatDate(u.createdAt)}</td>
+                  <td className="px-4 py-3">
+                    <EngagementBadge level={u.engagementLevel} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <ScoreBar score={u.activityScore} />
+                  </td>
+                  <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.donations?.count)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-medium text-gray-900">
+                    {formatINR(u.donations?.totalAmount)}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700">
+                    {formatINR(u.donations?.averageAmount)}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700">
+                    {formatINR(u.donations?.largestAmount)}
+                  </td>
+                  <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.donations?.uniqueCampaigns)}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.events?.registrations)}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.events?.attended)}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{formatInt(u.campaigns?.created)}</td>
+                  <td className="max-w-[160px] truncate px-4 py-3 text-gray-700">
+                    {u.ngo?.name?.trim() || "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    {flags > 0 ? (
+                      <Badge tone="warn">
+                        {flags} flag{flags > 1 ? "s" : ""}
+                      </Badge>
+                    ) : (
+                      <span className="text-xs text-gray-400">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    {opps > 0 ? (
+                      <Badge tone="good">
+                        {opps} found
+                      </Badge>
+                    ) : (
+                      <span className="text-xs text-gray-400">—</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -1810,37 +1880,49 @@ export default function UserIntelligencePage() {
   const isEmpty = !!data && users.length === 0 && num(summary.totalUsers) === 0;
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-gray-50">
-      <div className="mx-auto w-full max-w-[2500px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Header */}
-        <header className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="hidden h-12 w-1.5 rounded-full bg-red-600 sm:block" />
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-gray-900">User Intelligence</h1>
-              <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                Understand who uses the platform, how they engage, what they contribute, and where management
-                attention is required.
-              </p>
+    <div className="min-h-full w-full min-w-0 bg-gray-50">
+      <div className="mx-auto w-full max-w-[1640px] space-y-4 pb-8 sm:space-y-5 sm:pb-10">
+        <header className="relative isolate overflow-hidden rounded-2xl border border-[#26232c] bg-[#101019] text-white shadow-[0_14px_34px_-22px_rgba(15,15,23,0.85)] sm:rounded-3xl">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(205,15,36,0.27),transparent_62%)]" />
+          <div className="relative flex flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6 lg:gap-4 xl:flex-row xl:items-center xl:justify-between xl:px-7">
+            <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+              <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-red-600 text-white shadow-[0_8px_20px_-10px_#ef4444] sm:size-12">
+                <FiUsers className="size-5 sm:size-6" />
+              </span>
+              <div className="min-w-0">
+                <h1 className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl xl:text-4xl">User Intelligence</h1>
+                <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-gray-300">
+                  Track engagement, giving, and participation across YOYO Foundation.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              {data?.generatedAt && (
+                <p className="w-full text-xs leading-snug text-gray-300 sm:w-auto">
+                  Last updated
+                  <time dateTime={data.generatedAt} className="block font-medium text-white">{formatDateTime(data.generatedAt)}</time>
+                </p>
+              )}
+              {data && !isEmpty && (
+                <a
+                  href="#user-directory"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300"
+                >
+                  Directory <FiArrowDown aria-hidden="true" className="size-3.5" />
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => void load(true)}
+                disabled={loading || refreshing}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-red-600 px-3 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <FiRefreshCw aria-hidden="true" className={`size-4 ${refreshing ? "animate-spin motion-reduce:animate-none" : ""}`} />
+                {refreshing ? "Refreshing" : "Refresh"}
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            {data?.generatedAt ? (
-              <p className="hidden text-xs text-gray-500 sm:block">
-                Last updated
-                <span className="block font-medium text-gray-700">{formatDateTime(data.generatedAt)}</span>
-              </p>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => void load(true)}
-              disabled={loading || refreshing}
-              className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <FiRefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-              {refreshing ? "Refreshing" : "Refresh"}
-            </button>
-          </div>
+          {data && !isEmpty ? <PrimaryMetrics summary={summary} /> : null}
         </header>
 
         {loading ? (
@@ -1866,10 +1948,8 @@ export default function UserIntelligencePage() {
 
             <ExecutiveSummarySection s={summary} />
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-              <div className="xl:col-span-2">
-                <SegmentationSection seg={data.userSegments ?? {}} />
-              </div>
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <SegmentationSection seg={data.userSegments ?? {}} />
               <RoleSection roles={roles} />
             </div>
 
@@ -1889,7 +1969,9 @@ export default function UserIntelligencePage() {
 
             <OpportunitiesSection users={users} onOpen={openUser} />
 
-            <UserTable users={users} roleKeys={roleKeys} engagementKeys={engagementKeys} onOpen={openUser} />
+            <section id="user-directory" aria-label="User directory" className="scroll-mt-2">
+              <UserTable users={users} roleKeys={roleKeys} engagementKeys={engagementKeys} onOpen={openUser} />
+            </section>
           </>
         )}
       </div>
