@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
     Activity,
     AlertTriangle,
+    ArrowDownRight,
     BarChart3,
     Building2,
     CalendarDays,
+    ChevronRight,
     CheckCircle2,
     Gauge,
     Heart,
@@ -388,7 +390,7 @@ const textToneClasses: Record<Tone, string> = {
 function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
     return (
         <span
-            className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${badgeClasses[tone]}`}
+            className={`inline-flex max-w-full items-center rounded-md px-2 py-0.5 text-xs font-medium [overflow-wrap:anywhere] ring-1 ring-inset ${badgeClasses[tone]}`}
         >
             {children}
         </span>
@@ -410,10 +412,7 @@ function ProgressBar({
             <div
                 className={`${height} rounded-full ${barClasses[tone]}`}
                 style={{ width: `${w}%` }}
-                role="progressbar"
-                aria-valuenow={Math.round(w)}
-                aria-valuemin={0}
-                aria-valuemax={100}
+                aria-hidden="true"
             />
         </div>
     );
@@ -427,7 +426,7 @@ function Card({
     className?: string;
 }) {
     return (
-        <div className={`rounded-xl border border-gray-200 bg-white shadow-sm ${className}`}>
+        <div className={`min-w-0 rounded-2xl border border-gray-200 bg-white shadow-[0_8px_28px_-24px_rgba(17,24,39,0.5)] ${className}`}>
             {children}
         </div>
     );
@@ -447,11 +446,11 @@ function SectionHeader({
     return (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600">
+                <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-red-50 text-red-700 ring-1 ring-inset ring-red-100" aria-hidden="true">
                     {icon}
                 </div>
-                <div>
-                    <h2 className="text-base font-semibold text-gray-900 sm:text-lg">{title}</h2>
+                <div className="min-w-0">
+                    <h2 className="text-lg font-bold tracking-tight text-gray-950 sm:text-xl">{title}</h2>
                     {subtitle ? <p className="text-sm text-gray-500">{subtitle}</p> : null}
                 </div>
             </div>
@@ -472,9 +471,9 @@ function MetricBlock({
     tone?: Tone;
 }) {
     return (
-        <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-            <p className={`mt-1 text-xl font-semibold ${textToneClasses[tone]}`}>{value}</p>
+        <div className="min-w-0 rounded-xl border border-gray-100 bg-gray-50 p-2.5 sm:p-3.5">
+            <p className="text-[0.6875rem] font-medium leading-snug text-gray-600 [overflow-wrap:anywhere] sm:text-xs">{label}</p>
+            <p className={`mt-1 text-base font-bold tabular-nums [overflow-wrap:anywhere] sm:text-xl ${textToneClasses[tone]}`}>{value}</p>
             {hint ? <p className="mt-0.5 text-xs text-gray-500">{hint}</p> : null}
         </div>
     );
@@ -493,9 +492,9 @@ function LabeledBar({
 }) {
     return (
         <div>
-            <div className="mb-1.5 flex items-center justify-between text-sm">
+            <div className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
                 <span className="text-gray-600">{label}</span>
-                <span className="font-semibold text-gray-900">{valueLabel}</span>
+                <span className="shrink-0 font-semibold tabular-nums text-gray-900">{valueLabel}</span>
             </div>
             <ProgressBar value={value} tone={tone} />
         </div>
@@ -544,130 +543,76 @@ function ReadinessCheck({ ok, label }: { ok: boolean | null | undefined; label: 
 /*                              KPI CARDS SECTION                             */
 /* -------------------------------------------------------------------------- */
 
-function HeroKpi({
-    label,
-    value,
-    sub,
-    icon,
-}: {
-    label: string;
-    value: string;
-    sub: ReactNode;
-    icon: ReactNode;
-}) {
+function FundingOverview({ summary }: { summary: Summary }) {
+    const achievement = num(summary.overallGoalAchievement);
+
     return (
-        <div className="group relative overflow-hidden rounded-2xl border border-red-100 bg-gradient-to-br from-white via-white to-red-50 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md">
-            {/* Top accent bar */}
-            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-500 via-rose-400 to-red-300" />
-
-            {/* Soft decorative glow */}
-            <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-red-100/70 blur-2xl" />
-
-            <div className="relative flex items-start justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    {label}
-                </p>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-inset ring-red-100 transition-colors  group-hover:text-red group-hover:ring-red-600">
-                    {icon}
+        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="text-sm font-medium text-gray-300">Total raised</p>
+                    <p className="mt-1 text-3xl font-bold tracking-tight text-white tabular-nums [overflow-wrap:anywhere] sm:text-4xl">
+                        {formatINR(summary.totalRaised)}
+                    </p>
                 </div>
+                <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/10 text-red-200">
+                    <IndianRupee className="size-5" />
+                </span>
             </div>
-
-            <p className="relative mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-                {value}
-            </p>
-
-            <div className="relative mt-2 inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-100">
-                {sub}
+            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs text-gray-300">
+                <span>Goal {formatINR(summary.totalGoal)}</span>
+                <span className="font-semibold text-red-200">{formatPct(achievement)} reached</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+                <div className="h-full rounded-full bg-red-500" style={{ width: `${clamp(achievement)}%` }} />
             </div>
         </div>
     );
 }
 
-function Kpi({
-    label,
-    value,
-    sub,
-    icon,
-}: {
-    label: string;
-    value: string;
-    sub?: string;
-    icon: ReactNode;
-}) {
-    return (
-        <Card className="border-l-4 border-l-red-600 p-4">
-            <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
-                <div className="text-red-600">{icon}</div>
-            </div>
-            <p className="mt-2 text-2xl font-semibold text-gray-900">{value}</p>
-            {sub ? <p className="mt-0.5 text-xs text-gray-500">{sub}</p> : null}
-        </Card>
-    );
-}
-
 function ExecutiveSummary({ summary }: { summary: Summary }) {
+    const attention = num(summary.needsAttention);
+    const headline = [
+        { label: "Verified NGOs", value: formatInt(summary.verifiedNgos), hint: `${formatInt(summary.activeFundraisingNgos)} actively fundraising`, icon: Building2 },
+        { label: "Avg. management score", value: formatScore(summary.averageManagementScore), hint: `${formatInt(attention)} ${attention === 1 ? "NGO needs" : "NGOs need"} attention`, icon: Gauge },
+        { label: "Successful donations", value: formatInt(summary.successfulDonations), hint: `${formatInt(summary.recent30DayDonations)} in the last 30 days`, icon: Heart },
+    ];
+    const supporting = [
+        { label: "Avg. raised per NGO", value: formatINR(summary.averageRaisedPerNgo), icon: TrendingUp },
+        { label: "Funding gap", value: formatCompactINR(summary.remainingFundingGap), icon: Target },
+        { label: "Total events", value: formatInt(summary.totalEvents), hint: `${formatInt(summary.totalEventRegistrations)} registrations`, icon: CalendarDays },
+        { label: "Success stories", value: formatInt(summary.totalSuccessStories), icon: Trophy },
+        { label: "Avg. goal achievement", value: formatPct(summary.averageGoalAchievement), icon: Activity },
+    ];
+
     return (
-        <section className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <HeroKpi
-                    label="Total Raised"
-                    value={formatINR(summary.totalRaised)}
-                    icon={<IndianRupee className="h-5 w-5" />}
-                    sub={
-                        <>
-                            {formatPct(summary.overallGoalAchievement)} of {formatCompactINR(summary.totalGoal)} goal
-                        </>
-                    }
-                />
-                <HeroKpi
-                    label="Verified NGOs"
-                    value={formatInt(summary.verifiedNgos)}
-                    icon={<Building2 className="h-5 w-5" />}
-                    sub={<>{formatInt(summary.activeFundraisingNgos)} actively fundraising</>}
-                />
-                <HeroKpi
-                    label="Avg. Management Score"
-                    value={formatScore(summary.averageManagementScore)}
-                    icon={<Gauge className="h-5 w-5" />}
-                    sub={<>{formatInt(summary.needsAttention)} NGOs need attention</>}
-                />
+        <section aria-label="NGO performance summary" className="space-y-3 sm:space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+                {headline.map(({ label, value, hint, icon: Icon }) => (
+                    <Card key={label} className="flex items-start justify-between gap-3 p-4 sm:p-5">
+                        <dl className="min-w-0">
+                            <dt className="text-xs font-semibold text-gray-600 sm:text-sm">{label}</dt>
+                            <dd className="mt-1.5 text-2xl font-bold tracking-tight text-gray-950 tabular-nums [overflow-wrap:anywhere] sm:text-3xl">{value}</dd>
+                            <dd className="mt-1 text-xs leading-relaxed text-gray-600">{hint}</dd>
+                        </dl>
+                        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-red-50 text-red-700 ring-1 ring-inset ring-red-100">
+                            <Icon className="size-4" />
+                        </span>
+                    </Card>
+                ))}
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-                <Kpi
-                    label="Avg. Raised / NGO"
-                    value={formatINR(summary.averageRaisedPerNgo)}
-                    icon={<TrendingUp className="h-4 w-4" />}
-                />
-                <Kpi
-                    label="Successful Donations"
-                    value={formatInt(summary.successfulDonations)}
-                    sub={`${formatInt(summary.recent30DayDonations)} in last 30 days`}
-                    icon={<Heart className="h-4 w-4" />}
-                />
-                <Kpi
-                    label="Funding Gap"
-                    value={formatCompactINR(summary.remainingFundingGap)}
-                    sub={`Goal ${formatCompactINR(summary.totalGoal)}`}
-                    icon={<Target className="h-4 w-4" />}
-                />
-                <Kpi
-                    label="Total Events"
-                    value={formatInt(summary.totalEvents)}
-                    sub={`${formatInt(summary.totalEventRegistrations)} registrations`}
-                    icon={<CalendarDays className="h-4 w-4" />}
-                />
-                <Kpi
-                    label="Success Stories"
-                    value={formatInt(summary.totalSuccessStories)}
-                    icon={<Trophy className="h-4 w-4" />}
-                />
-                <Kpi
-                    label="Avg. Goal Achievement"
-                    value={formatPct(summary.averageGoalAchievement)}
-                    icon={<Activity className="h-4 w-4" />}
-                />
-            </div>
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 lg:grid-cols-3 xl:grid-cols-5">
+                {supporting.map(({ label, value, hint, icon: Icon }) => (
+                    <div key={label} className="min-w-0 bg-white p-3 last:col-span-2 sm:p-4 lg:last:col-span-1">
+                        <dt className="flex items-start gap-2 text-xs font-semibold leading-snug text-gray-600">
+                            <Icon className="size-4 shrink-0 text-red-700" aria-hidden="true" />
+                            {label}
+                        </dt>
+                        <dd className="mt-2 text-lg font-bold leading-tight text-gray-950 tabular-nums [overflow-wrap:anywhere] sm:text-xl">{value}</dd>
+                        {hint ? <dd className="mt-1 text-xs text-gray-600">{hint}</dd> : null}
+                    </div>
+                ))}
+            </dl>
         </section>
     );
 }
@@ -700,7 +645,7 @@ function DecisionInsights({ items }: { items: DecisionInsight[] }) {
                                 <span className="text-sm font-semibold text-gray-900">{humanize(item.type)}</span>
                                 {item.priority ? <Badge tone={tone}>{humanize(item.priority)} priority</Badge> : null}
                                 {typeof item.count === "number" ? (
-                                    <Badge tone="neutral">{item.count} NGOs</Badge>
+                                    <Badge tone="neutral">{formatInt(item.count)} {item.count === 1 ? "NGO" : "NGOs"}</Badge>
                                 ) : null}
                             </div>
                             <p className="mt-1 text-sm text-gray-600">{item.message}</p>
@@ -752,7 +697,7 @@ function RankRow({ row, onOpen }: { row: RankRowData; onOpen: (id: number) => vo
         <button
             type="button"
             onClick={() => onOpen(row.id)}
-            className={`flex w-full flex-col gap-3 rounded-lg border p-3 text-left transition-colors hover:border-red-300 hover:bg-red-50/40 sm:flex-row sm:items-center sm:gap-4 ${row.rank === 1
+            className={`flex w-full min-w-0 flex-col gap-3 rounded-xl border p-3 text-left transition-colors hover:border-red-300 hover:bg-red-50/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 ${row.rank === 1
                 ? "border-red-200 bg-red-50/50"
                 : prominent
                     ? "border-gray-200 bg-white"
@@ -890,17 +835,18 @@ function Rankings({
             <SectionHeader
                 icon={<BarChart3 className="h-5 w-5" />}
                 title="NGO Performance Rankings"
-                subtitle="Click any NGO to open its full intelligence profile."
+                subtitle="Compare organizations and open a profile for more detail."
             />
-            <div className="mt-4 flex gap-1 overflow-x-auto rounded-lg bg-gray-100 p-1">
+            <div role="group" aria-label="Rank NGOs by" className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-gray-100 bg-gray-50 p-1 sm:grid-cols-4">
                 {tabs.map((t) => (
                     <button
                         key={t.key}
                         type="button"
                         onClick={() => setTab(t.key)}
-                        className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${tab === t.key
-                            ? "bg-white text-red-600 shadow-sm"
-                            : "text-gray-600 hover:text-gray-900"
+                        aria-pressed={tab === t.key}
+                        className={`min-h-10 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-red-600 sm:text-sm ${tab === t.key
+                            ? "bg-gray-950 text-white shadow-sm"
+                            : "text-gray-700 hover:bg-white hover:text-gray-950"
                             }`}
                     >
                         {t.label}
@@ -1414,7 +1360,7 @@ function OperationalReadinessSection({ ngos }: { ngos: Ngo[] }) {
                 <p className="text-sm font-semibold text-gray-900">Readiness by NGO</p>
                 {sorted.map((n) => (
                     <div key={n.id} className="flex items-center gap-3">
-                        <span className="w-40 shrink-0 truncate text-sm text-gray-700 sm:w-56">
+                        <span className="w-2/5 min-w-0 truncate text-sm text-gray-700">
                             {n.ngoName.trim()}
                         </span>
                         <div className="flex-1">
@@ -1631,6 +1577,56 @@ function GeographySection({ rows }: { rows: GeoRow[] }) {
 
 type SortKey = "score" | "raised" | "campaigns" | "donors" | "name";
 
+function NgoDirectoryCard({ ngo, onOpen }: { ngo: Ngo; onOpen: (id: number) => void }) {
+    const risks = ngo.riskFlags?.length ?? 0;
+    const stats = [
+        { label: "Raised", value: formatINR(ngo.financialMetrics?.totalRaised) },
+        { label: "Management score", value: formatScore(ngo.managementScore) },
+        { label: "Goal achieved", value: formatPct(ngo.financialMetrics?.goalAchievement) },
+        { label: "Readiness", value: formatPct(ngo.operationalReadiness?.score) },
+        { label: "Campaigns", value: formatInt(ngo.campaignMetrics?.total) },
+        { label: "Donors", value: formatInt(ngo.donorMetrics?.uniqueDonors) },
+        { label: "Events", value: formatInt(ngo.eventMetrics?.total) },
+        { label: "Stories", value: formatInt(ngo.impactMetrics?.totalSuccessStories) },
+    ];
+
+    return (
+        <li className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+            <div className="flex items-start gap-3 p-3.5">
+                <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-red-50 text-red-700">
+                    <Building2 className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-gray-950 [overflow-wrap:anywhere]">{ngo.ngoName.trim() || "Unnamed NGO"}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-gray-600 [overflow-wrap:anywhere]">
+                        {[ngo.district, ngo.state, humanize(ngo.registrationType)].filter(Boolean).join(" · ")}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                        <Badge tone={classificationTone(ngo.classification)}>{humanize(ngo.classification)}</Badge>
+                        <Badge tone={risks ? "bad" : "good"}>{risks ? `${risks} flag${risks === 1 ? "" : "s"}` : "Clear"}</Badge>
+                    </div>
+                </div>
+            </div>
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5 border-y border-gray-100 bg-gray-50/80 px-3.5 py-3">
+                {stats.map(({ label, value }) => (
+                    <div key={label} className="min-w-0">
+                        <dt className="text-[0.6875rem] leading-tight text-gray-600">{label}</dt>
+                        <dd className="mt-0.5 text-sm font-semibold text-gray-950 tabular-nums [overflow-wrap:anywhere]">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+            <button
+                type="button"
+                aria-label={`View profile for ${ngo.ngoName.trim() || "unnamed NGO"}`}
+                onClick={() => onOpen(ngo.id)}
+                className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 text-left text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-600"
+            >
+                View profile <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
+        </li>
+    );
+}
+
 function NgoTable({ ngos, onOpen }: { ngos: Ngo[]; onOpen: (id: number) => void }) {
     const [query, setQuery] = useState("");
     const [sortKey, setSortKey] = useState<SortKey>("score");
@@ -1663,54 +1659,66 @@ function NgoTable({ ngos, onOpen }: { ngos: Ngo[]; onOpen: (id: number) => void 
     }, [ngos, query, sortKey]);
 
     return (
-        <Card className="p-5">
-            <SectionHeader
-                icon={<Building2 className="h-5 w-5" />}
-                title="Full NGO Intelligence"
-                subtitle={`${rows.length} of ${ngos.length} NGOs`}
-                right={
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                        <div className="relative">
-                            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
+        <Card className="@container overflow-hidden">
+            <div className="space-y-4 p-4 sm:p-5">
+                <SectionHeader icon={<Building2 className="size-5" />} title="NGO directory" />
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                    <label className="min-w-0 space-y-1.5">
+                        <span className="text-xs font-semibold text-gray-700">Search NGOs</span>
+                        <span className="relative block">
+                            <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-gray-500" aria-hidden="true" />
                             <input
-                                type="text"
+                                type="search"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Search NGO or state"
-                                className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-8 pr-3 text-sm text-gray-900 placeholder-gray-400 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 sm:w-56"
+                                placeholder="Name, state, or district"
+                                className="min-h-11 w-full rounded-xl border border-gray-300 bg-white pl-9 pr-3 text-sm text-gray-950 placeholder:text-gray-500 focus-visible:outline-2 focus-visible:outline-red-600"
                             />
-                        </div>
+                        </span>
+                    </label>
+                    <label className="min-w-0 space-y-1.5">
+                        <span className="text-xs font-semibold text-gray-700">Sort NGOs</span>
                         <select
                             value={sortKey}
                             onChange={(e) => setSortKey(e.target.value as SortKey)}
-                            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
-                            aria-label="Sort NGOs"
+                            className="block min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 text-sm text-gray-950 focus-visible:outline-2 focus-visible:outline-red-600"
                         >
-                            <option value="score">Sort: Management score</option>
-                            <option value="raised">Sort: Raised</option>
-                            <option value="campaigns">Sort: Campaigns</option>
-                            <option value="donors">Sort: Donors</option>
-                            <option value="name">Sort: Name</option>
+                            <option value="score">Management score</option>
+                            <option value="raised">Amount raised</option>
+                            <option value="campaigns">Campaigns</option>
+                            <option value="donors">Donors</option>
+                            <option value="name">NGO name</option>
                         </select>
-                    </div>
-                }
-            />
-            <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
-                <table className="min-w-[1100px] w-full text-sm">
-                    <thead className="bg-gray-50">
+                    </label>
+                </div>
+                <p className="text-xs font-medium text-gray-600" role="status">{rows.length} of {ngos.length} NGOs</p>
+            </div>
+            {rows.length === 0 && (
+                <p className="border-t border-gray-100 p-6 text-center text-sm text-gray-600 @min-[68rem]:hidden">No NGOs match your search.</p>
+            )}
+            {rows.length > 0 && (
+                <ul className="grid gap-3 border-t border-gray-100 bg-gray-50/60 p-3 @min-[36rem]:grid-cols-2 @min-[68rem]:hidden sm:p-4">
+                    {rows.map((ngo) => <NgoDirectoryCard key={ngo.id} ngo={ngo} onOpen={onOpen} />)}
+                </ul>
+            )}
+
+            <div className="hidden min-w-0 @min-[68rem]:block">
+                <table className="w-full text-sm">
+                    <caption className="sr-only">NGO directory metrics</caption>
+                    <thead className="border-y border-gray-200 bg-gray-50">
                         <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
-                            <th className="px-4 py-3 font-medium">NGO</th>
-                            <th className="px-4 py-3 font-medium">State</th>
-                            <th className="px-4 py-3 text-right font-medium">Raised</th>
-                            <th className="px-4 py-3 text-right font-medium">Campaigns</th>
-                            <th className="px-4 py-3 text-right font-medium">Donors</th>
-                            <th className="px-4 py-3 text-right font-medium">Events</th>
-                            <th className="px-4 py-3 text-right font-medium">Stories</th>
-                            <th className="px-4 py-3 font-medium">Goal ach.</th>
-                            <th className="px-4 py-3 font-medium">Readiness</th>
-                            <th className="px-4 py-3 font-medium">Score</th>
-                            <th className="px-4 py-3 font-medium">Risk</th>
-                            <th className="px-4 py-3 font-medium">Status</th>
+                            <th className="px-2.5 py-3 font-medium">NGO</th>
+                            <th className="px-2.5 py-3 font-medium">State</th>
+                            <th className="px-2.5 py-3 text-right font-medium">Raised</th>
+                            <th className="px-2.5 py-3 text-right font-medium">Campaigns</th>
+                            <th className="px-2.5 py-3 text-right font-medium">Donors</th>
+                            <th className="px-2.5 py-3 text-right font-medium">Events</th>
+                            <th className="px-2.5 py-3 text-right font-medium">Stories</th>
+                            <th className="px-2.5 py-3 font-medium">Goal ach.</th>
+                            <th className="px-2.5 py-3 font-medium">Readiness</th>
+                            <th className="px-2.5 py-3 font-medium">Score</th>
+                            <th className="px-2.5 py-3 font-medium">Risk</th>
+                            <th className="px-2.5 py-3 font-medium">Status</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1726,34 +1734,33 @@ function NgoTable({ ngos, onOpen }: { ngos: Ngo[]; onOpen: (id: number) => void 
                                 return (
                                     <tr
                                         key={n.id}
-                                        onClick={() => onOpen(n.id)}
-                                        className="cursor-pointer border-t border-gray-100 hover:bg-red-50/30"
+                                        className="border-t border-gray-100 hover:bg-red-50/30"
                                     >
-                                        <td className="px-4 py-3">
-                                            <p className="max-w-[200px] truncate font-semibold text-gray-900">
-                                                {n.ngoName.trim()}
-                                            </p>
+                                        <td className="px-2.5 py-3">
+                                            <button type="button" onClick={() => onOpen(n.id)} className="max-w-52 rounded text-left font-semibold text-gray-950 [overflow-wrap:anywhere] hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+                                                {n.ngoName.trim() || "Unnamed NGO"}
+                                            </button>
                                             <p className="max-w-[200px] truncate text-xs text-gray-500">
                                                 {humanize(n.registrationType)}
                                             </p>
                                         </td>
-                                        <td className="px-4 py-3 text-gray-700">{n.state ?? "—"}</td>
-                                        <td className="whitespace-nowrap px-4 py-3 text-right font-medium text-gray-900">
+                                        <td className="px-2.5 py-3 text-gray-700">{n.state ?? "—"}</td>
+                                        <td className="whitespace-nowrap px-2.5 py-3 text-right font-medium text-gray-900">
                                             {formatINR(n.financialMetrics?.totalRaised)}
                                         </td>
-                                        <td className="px-4 py-3 text-right text-gray-700">
+                                        <td className="px-2.5 py-3 text-right text-gray-700">
                                             {formatInt(n.campaignMetrics?.total)}
                                         </td>
-                                        <td className="px-4 py-3 text-right text-gray-700">
+                                        <td className="px-2.5 py-3 text-right text-gray-700">
                                             {formatInt(n.donorMetrics?.uniqueDonors)}
                                         </td>
-                                        <td className="px-4 py-3 text-right text-gray-700">
+                                        <td className="px-2.5 py-3 text-right text-gray-700">
                                             {formatInt(n.eventMetrics?.total)}
                                         </td>
-                                        <td className="px-4 py-3 text-right text-gray-700">
+                                        <td className="px-2.5 py-3 text-right text-gray-700">
                                             {formatInt(n.impactMetrics?.totalSuccessStories)}
                                         </td>
-                                        <td className="min-w-[110px] px-4 py-3">
+                                        <td className="min-w-[110px] px-2.5 py-3">
                                             <div className="flex items-center gap-2">
                                                 <div className="flex-1">
                                                     <ProgressBar
@@ -1766,7 +1773,7 @@ function NgoTable({ ngos, onOpen }: { ngos: Ngo[]; onOpen: (id: number) => void 
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="min-w-[110px] px-4 py-3">
+                                        <td className="min-w-[110px] px-2.5 py-3">
                                             <div className="flex items-center gap-2">
                                                 <div className="flex-1">
                                                     <ProgressBar
@@ -1779,19 +1786,19 @@ function NgoTable({ ngos, onOpen }: { ngos: Ngo[]; onOpen: (id: number) => void 
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="whitespace-nowrap px-4 py-3">
+                                        <td className="whitespace-nowrap px-2.5 py-3">
                                             <span className={`font-semibold ${textToneClasses[scoreTone(n.managementScore)]}`}>
                                                 {formatScore(n.managementScore)}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td className="px-2.5 py-3">
                                             {riskCount > 0 ? (
                                                 <Badge tone="bad">{riskCount} flag{riskCount > 1 ? "s" : ""}</Badge>
                                             ) : (
                                                 <Badge tone="good">Clear</Badge>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td className="px-2.5 py-3">
                                             <Badge tone={classificationTone(n.classification)}>
                                                 {humanize(n.classification)}
                                             </Badge>
@@ -1812,13 +1819,12 @@ function NgoTable({ ngos, onOpen }: { ngos: Ngo[]; onOpen: (id: number) => void 
 /* -------------------------------------------------------------------------- */
 
 function DetailModal({ ngo, onClose }: { ngo: Ngo; onClose: () => void }) {
+    const dialogRef = useRef<HTMLDialogElement>(null);
+
     useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
-        };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [onClose]);
+        const dialog = dialogRef.current;
+        if (dialog && !dialog.open) dialog.showModal();
+    }, []);
 
     const f = ngo.financialMetrics;
     const d = ngo.donorMetrics;
@@ -1830,40 +1836,39 @@ function DetailModal({ ngo, onClose }: { ngo: Ngo; onClose: () => void }) {
     const campaigns = ngo.campaigns ?? [];
 
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${ngo.ngoName} details`}
-            onClick={onClose}
+        <dialog
+            ref={dialogRef}
+            aria-labelledby="ngo-profile-title"
+            onClose={onClose}
+            onClick={(event) => {
+                if (event.target === event.currentTarget) event.currentTarget.close();
+            }}
+            className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-0 text-gray-950 shadow-2xl backdrop:bg-black/60 sm:inset-0 sm:m-auto sm:w-[calc(100%_-_3rem)] sm:max-w-4xl sm:rounded-2xl"
         >
-            <div
-                className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:rounded-2xl"
-                onClick={(ev) => ev.stopPropagation()}
-            >
-                <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-gray-200 bg-white p-5">
+            <div>
+                <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-white/10 bg-gray-950 p-4 text-white sm:p-5">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="truncate text-lg font-semibold text-gray-900">{ngo.ngoName.trim()}</h3>
+                            <h2 id="ngo-profile-title" className="min-w-0 text-lg font-bold tracking-tight [overflow-wrap:anywhere]">{ngo.ngoName.trim() || "Unnamed NGO"}</h2>
                             <Badge tone={classificationTone(ngo.classification)}>{humanize(ngo.classification)}</Badge>
                             {ngo.isVerified ? <Badge tone="good">Verified</Badge> : null}
                         </div>
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-gray-300 [overflow-wrap:anywhere]">
                             {[ngo.district, ngo.state].filter(Boolean).join(", ") || "Location not provided"} ·{" "}
                             {humanize(ngo.registrationType)}
                         </p>
                     </div>
                     <button
                         type="button"
-                        onClick={onClose}
-                        className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
-                        aria-label="Close"
+                        onClick={() => dialogRef.current?.close()}
+                        className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/15 text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        aria-label="Close NGO profile"
                     >
                         <X className="h-5 w-5" />
                     </button>
                 </div>
 
-                <div className="space-y-6 p-5">
+                <div className="space-y-6 p-4 sm:p-5">
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                         <MetricBlock
                             label="Management score"
@@ -1978,15 +1983,15 @@ function DetailModal({ ngo, onClose }: { ngo: Ngo; onClose: () => void }) {
                                 {campaigns.map((cp) => (
                                     <div key={cp.id} className="rounded-lg border border-gray-200 p-3">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <p className="text-sm font-medium text-gray-900">{cp.title.trim()}</p>
-                                            <div className="flex items-center gap-1.5">
+                                            <p className="min-w-0 text-sm font-medium text-gray-900 [overflow-wrap:anywhere]">{cp.title.trim()}</p>
+                                            <div className="flex flex-wrap items-center gap-1.5">
                                                 <Badge tone={campaignStatusTone(cp.status)}>{humanize(cp.status)}</Badge>
                                                 {cp.isActive ? <Badge tone="good">Live</Badge> : null}
                                                 {cp.isStalled ? <Badge tone="warn">Stalled</Badge> : null}
                                             </div>
                                         </div>
-                                        <div className="mt-2 flex items-center gap-3">
-                                            <div className="flex-1">
+                                        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                                            <div className="min-w-0 flex-1">
                                                 <ProgressBar
                                                     value={num(cp.progress)}
                                                     tone={num(cp.progress) >= 100 ? "good" : "brand"}
@@ -2041,12 +2046,12 @@ function DetailModal({ ngo, onClose }: { ngo: Ngo; onClose: () => void }) {
 
                     <div className="grid grid-cols-1 gap-2 border-t border-gray-100 pt-4 text-xs text-gray-500 sm:grid-cols-3">
                         <span>Verified on {formatDate(ngo.verifiedAt)}</span>
-                        <span className="truncate">{ngo.email ?? "—"}</span>
+                        <span className="[overflow-wrap:anywhere]">{ngo.email ?? "—"}</span>
                         <span>{ngo.mobile ?? "—"}</span>
                     </div>
                 </div>
             </div>
-        </div>
+        </dialog>
     );
 }
 
@@ -2117,9 +2122,9 @@ export default function NgoInsightsPage() {
         setError(false);
 
         try {
-            const json = await getNgoInsights();
+            const json: InsightsResponse = await getNgoInsights();
 
-            setData(json.data);
+            setData(json.data ?? null);
             setUpdatedAt(new Date());
         } catch (err) {
             console.error("NGO Insights fetch failed:", err);
@@ -2148,109 +2153,121 @@ export default function NgoInsightsPage() {
     const isEmpty = !!data && ngos.length === 0 && num(summary.verifiedNgos) === 0;
 
     return (
-        <div className="min-h-screen w-full overflow-x-hidden bg-gray-50">
-            <div className="mx-auto w-full max-w-[20000px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-                {/* Header */}
-                <header className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-4">
-                        <div className="hidden h-12 w-1.5 rounded-full bg-red-600 sm:block" />
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-gray-900">NGO Intelligence</h1>
-                            <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                                Management overview of verified NGOs, financial performance, donor engagement and
-                                operational health.
-                            </p>
-                        </div>
-                    </div>
+        <div className="mx-auto w-full min-w-0 max-w-[100rem] space-y-4 sm:space-y-6">
+            <header className="grid min-w-0 items-center gap-5 rounded-2xl border border-gray-900 bg-gray-950 bg-[radial-gradient(ellipse_at_top_right,_#47141c,_transparent_64%)] p-4 text-white sm:gap-6 sm:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] xl:gap-8 xl:p-7">
+                <div className="min-w-0">
                     <div className="flex items-center gap-3">
-                        {updatedAt ? (
-                            <p className="hidden text-xs text-gray-500 sm:block">
-                                Last updated
-                                <span className="block font-medium text-gray-700">{formatTime(updatedAt)}</span>
-                            </p>
-                        ) : null}
+                        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl border border-red-400/30 bg-red-500/15 text-red-200">
+                            <Building2 className="size-5" />
+                        </span>
+                        <h1 className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl xl:text-4xl">NGO Intelligence</h1>
+                    </div>
+                    <p className="mt-3 max-w-lg text-sm leading-relaxed text-gray-300">
+                        Review NGO fundraising, donor engagement, and operational readiness.
+                    </p>
+                    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
                         <button
                             type="button"
                             onClick={() => void load(true)}
                             disabled={loading || refreshing}
-                            className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                            <RefreshCw className={`size-4 ${refreshing ? "motion-safe:animate-spin" : ""}`} aria-hidden="true" />
                             {refreshing ? "Refreshing" : "Refresh"}
                         </button>
-                    </div>
-                </header>
-
-                {loading ? (
-                    <DashboardSkeleton />
-                ) : error && !data ? (
-                    <ErrorState onRetry={() => void load(false)} />
-                ) : !data || isEmpty ? (
-                    <EmptyState onRefresh={() => void load(true)} />
-                ) : (
-                    <>
-                        {error ? (
-                            <div className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                                <span>Unable to refresh insights. Showing previously loaded data.</span>
-                                <button
-                                    type="button"
-                                    onClick={() => void load(true)}
-                                    className="font-semibold underline underline-offset-2"
-                                >
-                                    Retry
-                                </button>
-                            </div>
+                        {updatedAt ? (
+                            <time className="text-xs text-gray-300" dateTime={updatedAt.toISOString()}>
+                                Updated {formatTime(updatedAt)}
+                            </time>
                         ) : null}
+                    </div>
+                </div>
+                {!loading && data && !isEmpty ? <FundingOverview summary={summary} /> : null}
+            </header>
 
-                        <ExecutiveSummary summary={summary} />
-
-                        <DecisionInsights items={data.decisionInsights ?? []} />
-
-                        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-                            <div className="xl:col-span-2">
-                                <Rankings rankings={rankings} onOpen={openNgo} />
-                            </div>
-                            <div className="space-y-6">
-                                <RiskSection ngos={ngos} onOpen={openNgo} />
-                            </div>
+            {loading ? (
+                <DashboardSkeleton />
+            ) : error && !data ? (
+                <ErrorState onRetry={() => void load(false)} />
+            ) : !data || isEmpty ? (
+                <EmptyState onRefresh={() => void load(true)} />
+            ) : (
+                <>
+                    {error ? (
+                        <div className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                            <span>Unable to refresh insights. Showing previously loaded data.</span>
+                            <button
+                                type="button"
+                                onClick={() => void load(true)}
+                                className="font-semibold underline underline-offset-2"
+                            >
+                                Retry
+                            </button>
                         </div>
+                    ) : null}
 
-                        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-                            <FinancialSection
-                                summary={summary}
-                                campaignCount={totalCampaigns}
-                                topRaised={rankings.topByRaised ?? []}
-                            />
-                            <DonorSection
-                                summary={summary}
-                                topDonors={rankings.topByDonors ?? []}
-                                ngos={ngos}
-                            />
+                    <nav aria-label="NGO insights sections" className="grid grid-cols-2 gap-1.5 rounded-2xl border border-gray-200 bg-white p-1.5 sm:grid-cols-4">
+                        {[
+                            { id: "ngo-rankings", label: "Rankings", icon: Trophy },
+                            { id: "ngo-fundraising", label: "Fundraising", icon: IndianRupee },
+                            { id: "ngo-operations", label: "Operations", icon: Activity },
+                            { id: "ngo-directory", label: "Directory", icon: Building2 },
+                        ].map(({ id, label, icon: Icon }) => (
+                            <a key={id} href={`#${id}`} className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl px-2.5 text-xs font-semibold text-gray-700 hover:bg-red-50 hover:text-red-800 focus-visible:outline-2 focus-visible:outline-red-600 sm:px-3 sm:text-sm">
+                                <Icon className="size-4 shrink-0 text-red-700" aria-hidden="true" />
+                                {label}
+                                <ArrowDownRight className="ml-auto size-3.5 shrink-0 text-gray-500" aria-hidden="true" />
+                            </a>
+                        ))}
+                    </nav>
+
+                    <ExecutiveSummary summary={summary} />
+
+                    <DecisionInsights items={data.decisionInsights ?? []} />
+
+                    <div id="ngo-rankings" tabIndex={-1} className="grid min-w-0 scroll-mt-4 grid-cols-1 gap-4 xl:grid-cols-3 xl:gap-6">
+                        <div className="min-w-0 xl:col-span-2">
+                            <Rankings rankings={rankings} onOpen={openNgo} />
                         </div>
-
-                        <CampaignHealth ngos={ngos} />
-
-                        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-                            <EventSection summary={summary} ngos={ngos} />
-                            <OperationalReadinessSection ngos={ngos} />
+                        <div className="min-w-0 space-y-6">
+                            <RiskSection ngos={ngos} onOpen={openNgo} />
                         </div>
+                    </div>
 
-                        <SuccessStories summary={summary} ngos={ngos} />
+                    <div id="ngo-fundraising" tabIndex={-1} className="grid min-w-0 scroll-mt-4 grid-cols-1 gap-4 xl:grid-cols-2 xl:gap-6">
+                        <FinancialSection
+                            summary={summary}
+                            campaignCount={totalCampaigns}
+                            topRaised={rankings.topByRaised ?? []}
+                        />
+                        <DonorSection
+                            summary={summary}
+                            topDonors={rankings.topByDonors ?? []}
+                            ngos={ngos}
+                        />
+                    </div>
 
-                        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-                            <OpportunitiesSection ngos={ngos} onOpen={openNgo} />
-                            <GeographySection rows={data.geography ?? []} />
-                        </div>
+                    <CampaignHealth ngos={ngos} />
 
+                    <div id="ngo-operations" tabIndex={-1} className="grid min-w-0 scroll-mt-4 grid-cols-1 gap-4 xl:grid-cols-2 xl:gap-6">
+                        <EventSection summary={summary} ngos={ngos} />
+                        <OperationalReadinessSection ngos={ngos} />
+                    </div>
+
+                    <SuccessStories summary={summary} ngos={ngos} />
+
+                    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                        <OpportunitiesSection ngos={ngos} onOpen={openNgo} />
+                        <GeographySection rows={data.geography ?? []} />
+                    </div>
+
+                    <div id="ngo-directory" tabIndex={-1} className="min-w-0 scroll-mt-4">
                         <NgoTable ngos={ngos} onOpen={openNgo} />
-                    </>
-                )}
-            </div>
+                    </div>
+                </>
+            )}
 
             {selectedNgo ? <DetailModal ngo={selectedNgo} onClose={closeModal} /> : null}
         </div>
     );
 }
-
-
-
