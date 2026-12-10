@@ -10,6 +10,7 @@ import {
 } from "@/features/admin/api/admin.api";
 import {
   FiGrid,
+  FiBarChart2,
   FiUsers,
   FiSettings,
   FiLogOut,
@@ -79,6 +80,15 @@ const NAV = [
     label: "Users",
     href: "/admin/super/users",
     icon: FiUsers,
+  },
+  {
+    label: "Management Reports",
+    icon: FiBarChart2,
+    children: [
+      { label: "Funding Risk", href: "/admin/super/management/funding-risk" },
+      { label: "Event Participation", href: "/admin/super/management/event-participation" },
+      { label: "Support Performance", href: "/admin/super/management/support-performance" },
+    ],
   },
   {
     label: "Platform Intelligence",
