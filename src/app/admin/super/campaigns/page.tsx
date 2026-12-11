@@ -421,6 +421,7 @@
 
 
 "use client";
+import { useSuperAdminLanguage } from "@/features/super-admin/i18n/locale";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -578,10 +579,11 @@ function KpiCard({
   icon: React.ReactNode;
   iconBg: string;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-shadow sm:p-5">
       <div className="mb-3 flex items-start justify-between gap-2">
-        <p className="text-xs font-semibold text-slate-500 leading-tight">{label}</p>
+        <p className="text-xs font-semibold text-slate-500 leading-tight">{translateText(label)}</p>
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
           {icon}
         </div>
@@ -618,6 +620,7 @@ function RingStat({
   color: string;
   subLabel: string;
 }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const p = Math.round(clampPct(pct));
   const circumference = 2 * Math.PI * 20;
   const offset = circumference - (p / 100) * circumference;
@@ -640,11 +643,11 @@ function RingStat({
           />
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold text-slate-700">
-          {p}%
+          {formatDigits(p)}%
         </span>
       </div>
       <div className="text-center">
-        <p className="text-[11px] text-slate-700 font-semibold">{label}</p>
+        <p className="text-[11px] text-slate-700 font-semibold">{translateText(label)}</p>
         <p className="text-[10px] text-slate-400">{subLabel}</p>
       </div>
     </div>
@@ -673,6 +676,7 @@ function CampaignImage({ src, alt, className }: { src?: string | null; alt: stri
 }
 
 function RankBadge({ rank }: { rank: number }) {
+  const { formatDigits } = useSuperAdminLanguage();
   const cls =
     rank === 1
       ? "bg-[#D2252B] text-white"
@@ -683,7 +687,7 @@ function RankBadge({ rank }: { rank: number }) {
       : "bg-white text-slate-700 border border-slate-200";
   return (
     <span className={`inline-flex h-7 min-w-[28px] items-center justify-center rounded-lg px-1.5 text-xs font-extrabold shadow-sm ${cls}`}>
-      #{rank}
+      #{formatDigits(rank)}
     </span>
   );
 }
@@ -699,10 +703,11 @@ function SectionHead({
   title: string;
   right?: React.ReactNode;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div className="flex items-center gap-2">
       <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${iconBg}`}>{icon}</div>
-      <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+      <h3 className="text-sm font-bold text-slate-900">{translateText(title)}</h3>
       {right ? <div className="ml-auto">{right}</div> : null}
     </div>
   );
@@ -713,6 +718,7 @@ function SectionHead({
 ───────────────────────────────────────────── */
 
 export default function SuperAdminDashboard() {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const [campaigns, setCampaigns] = useState<TopCampaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -730,7 +736,7 @@ export default function SuperAdminDashboard() {
     } catch (e) {
       console.error("Failed to load top campaigns:", e);
       setError(true);
-      toast.error("Unable to load top campaigns");
+      toast.error(translateText("Unable to load top campaigns"));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -774,14 +780,13 @@ export default function SuperAdminDashboard() {
         <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
           <AlertCircle className="h-7 w-7 text-[#D2252B]" />
         </div>
-        <p className="text-base font-bold text-slate-800">Unable to load top campaigns</p>
-        <p className="text-sm text-slate-400 max-w-xs">Something went wrong while fetching the data. Please try again.</p>
+        <p className="text-base font-bold text-slate-800">{translateText("Unable to load top campaigns")}</p>
+        <p className="text-sm text-slate-400 max-w-xs">{translateText("Something went wrong while fetching the data. Please try again.")}</p>
         <button
           onClick={() => void fetchDashboard(false)}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D2252B] text-white text-sm font-semibold hover:bg-red-700 transition"
         >
-          <RefreshCw className="h-4 w-4" /> Retry
-        </button>
+          <RefreshCw className="h-4 w-4" /> {translateText("Retry")}</button>
       </div>
     );
   }
@@ -789,7 +794,7 @@ export default function SuperAdminDashboard() {
   /* ── Loading ── */
   if (loading) {
     return (
-      <div className="space-y-6" aria-busy="true" aria-label="Loading top campaigns">
+      <div className="space-y-6" aria-busy="true" aria-label={translateText("Loading top campaigns")}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0 space-y-2">
             <Skeleton className="h-4 w-20" />
@@ -824,11 +829,10 @@ export default function SuperAdminDashboard() {
       {/* ── HEADER ── */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-widest uppercase text-[#D2252B] mb-1">Super Admin</p>
-          <h1 className="text-2xl font-extrabold text-slate-900 leading-tight">Top Campaigns</h1>
+          <p className="text-xs font-semibold tracking-widest uppercase text-[#D2252B] mb-1">{translateText("Super Admin")}</p>
+          <h1 className="text-2xl font-extrabold text-slate-900 leading-tight">{translateText("Top Campaigns")}</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Best-performing fundraising campaigns on the YOYO Foundation platform.
-          </p>
+            {translateText("Best-performing fundraising campaigns on the YOYO Foundation platform.")}</p>
         </div>
         <button
           onClick={() => void fetchDashboard(true)}
@@ -836,16 +840,15 @@ export default function SuperAdminDashboard() {
           className="self-start sm:self-auto inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition shadow-sm shrink-0 disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-          {refreshing ? "Refreshing" : "Refresh"}
+          {refreshing ? translateText("Refreshing") : translateText("Refresh")}
         </button>
       </div>
 
       {error ? (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <span>Unable to refresh. Showing previously loaded data.</span>
+          <span>{translateText("Unable to refresh. Showing previously loaded data.")}</span>
           <button onClick={() => void fetchDashboard(true)} className="font-semibold underline underline-offset-2">
-            Retry
-          </button>
+            {translateText("Retry")}</button>
         </div>
       ) : null}
 
@@ -854,68 +857,67 @@ export default function SuperAdminDashboard() {
           <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center">
             <Inbox className="h-7 w-7 text-slate-400" />
           </div>
-          <p className="mt-4 text-base font-bold text-slate-800">No campaigns to display</p>
+          <p className="mt-4 text-base font-bold text-slate-800">{translateText("No campaigns to display")}</p>
           <p className="mt-1 text-sm text-slate-400 max-w-xs">
-            Top campaigns will appear here once campaigns start receiving donations.
-          </p>
+            {translateText("Top campaigns will appear here once campaigns start receiving donations.")}</p>
         </div>
       ) : (
         <>
           {/* ── KPI CARDS ── */}
           <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <KpiCard
-              label="Campaigns Ranked"
-              value={fmtNum(campaigns.length)}
-              sub="In the top campaigns list"
+              label={translateText("Campaigns Ranked")}
+              value={formatDigits(fmtNum(campaigns.length))}
+              sub={translateText("In the top campaigns list")}
               icon={<Megaphone className="h-5 w-5 text-white" />}
               iconBg="bg-amber-500"
             />
             <KpiCard
-              label="Total Raised"
-              value={fmtCompact(stats.totalRaised)}
-              sub={fmtINR(stats.totalRaised)}
+              label={translateText("Total Raised")}
+              value={formatDigits(fmtCompact(stats.totalRaised))}
+              sub={formatDigits(fmtINR(stats.totalRaised))}
               icon={<IndianRupee className="h-5 w-5 text-white" />}
               iconBg="bg-emerald-500"
             />
             <KpiCard
-              label="Combined Goal"
-              value={fmtCompact(stats.totalGoal)}
-              sub={fmtINR(stats.totalGoal)}
+              label={translateText("Combined Goal")}
+              value={formatDigits(fmtCompact(stats.totalGoal))}
+              sub={formatDigits(fmtINR(stats.totalGoal))}
               icon={<Target className="h-5 w-5 text-white" />}
               iconBg="bg-violet-500"
             />
             <KpiCard
-              label="Overall Achievement"
-              value={fmtPct(stats.overall)}
-              sub="Raised vs combined goal"
+              label={translateText("Overall Achievement")}
+              value={formatDigits(fmtPct(stats.overall))}
+              sub={translateText("Raised vs combined goal")}
               icon={<TrendingUp className="h-5 w-5 text-white" />}
               iconBg="bg-blue-500"
             />
             <KpiCard
-              label="Total Donations"
-              value={fmtNum(stats.totalDonations)}
-              sub="Across these campaigns"
+              label={translateText("Total Donations")}
+              value={formatDigits(fmtNum(stats.totalDonations))}
+              sub={translateText("Across these campaigns")}
               icon={<Heart className="h-5 w-5 text-white" />}
               iconBg="bg-[#D2252B]"
             />
             <KpiCard
-              label="Avg / Donation"
-              value={stats.totalDonations > 0 ? fmtINR(stats.avgDonation) : "—"}
-              sub="Raised ÷ donations"
+              label={translateText("Avg / Donation")}
+              value={stats.totalDonations > 0 ? formatDigits(fmtINR(stats.avgDonation)) : "—"}
+              sub={translateText("Raised ÷ donations")}
               icon={<Users className="h-5 w-5 text-white" />}
               iconBg="bg-slate-700"
             />
             <KpiCard
-              label="Goals Reached"
-              value={fmtNum(stats.reached)}
-              sub={`of ${fmtNum(campaigns.length)} campaigns`}
+              label={translateText("Goals Reached")}
+              value={formatDigits(fmtNum(stats.reached))}
+              sub={translateText("of {0} campaigns", formatDigits(fmtNum(campaigns.length)))}
               icon={<CheckCircle2 className="h-5 w-5 text-white" />}
               iconBg="bg-emerald-600"
             />
             <KpiCard
-              label="Causes Covered"
-              value={fmtNum(stats.causes.length)}
-              sub="Distinct causes in the list"
+              label={translateText("Causes Covered")}
+              value={formatDigits(fmtNum(stats.causes.length))}
+              sub={translateText("Distinct causes in the list")}
               icon={<Layers className="h-5 w-5 text-white" />}
               iconBg="bg-indigo-500"
             />
@@ -935,8 +937,7 @@ export default function SuperAdminDashboard() {
                   />
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest uppercase text-gray-400 mb-2">
-                      <Trophy className="h-3.5 w-3.5 text-[#D2252B]" /> Top campaign
-                    </p>
+                      <Trophy className="h-3.5 w-3.5 text-[#D2252B]" /> {translateText("Top campaign")}</p>
                     <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug">{top.title}</h2>
                     {top.cause?.name ? <p className="text-gray-400 text-sm mt-1">{top.cause.name}</p> : null}
                   </div>
@@ -950,20 +951,20 @@ export default function SuperAdminDashboard() {
                   </div>
                   <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
                     <div>
-                      <p className="text-gray-500 text-xs font-medium">Raised</p>
-                      <p className="text-white font-bold text-lg mt-0.5">{fmtINR(raisedOf(top))}</p>
+                      <p className="text-gray-500 text-xs font-medium">{translateText("Raised")}</p>
+                      <p className="text-white font-bold text-lg mt-0.5">{formatDigits(fmtINR(raisedOf(top)))}</p>
                     </div>
                     <div>
-                      <p className="text-gray-500 text-xs font-medium">Goal</p>
-                      <p className="text-white font-bold text-lg mt-0.5">{fmtINR(top.goalAmount)}</p>
+                      <p className="text-gray-500 text-xs font-medium">{translateText("Goal")}</p>
+                      <p className="text-white font-bold text-lg mt-0.5">{formatDigits(fmtINR(top.goalAmount))}</p>
                     </div>
                     <div>
-                      <p className="text-gray-500 text-xs font-medium">Achievement</p>
-                      <p className="text-white font-bold text-lg mt-0.5">{fmtPct(progressOf(top))}</p>
+                      <p className="text-gray-500 text-xs font-medium">{translateText("Achievement")}</p>
+                      <p className="text-white font-bold text-lg mt-0.5">{formatDigits(fmtPct(progressOf(top)))}</p>
                     </div>
                     <div>
-                      <p className="text-gray-500 text-xs font-medium">Donations</p>
-                      <p className="text-white font-bold text-lg mt-0.5">{fmtNum(top.totalDonations)}</p>
+                      <p className="text-gray-500 text-xs font-medium">{translateText("Donations")}</p>
+                      <p className="text-white font-bold text-lg mt-0.5">{formatDigits(fmtNum(top.totalDonations))}</p>
                     </div>
                   </div>
                 </div>
@@ -974,17 +975,17 @@ export default function SuperAdminDashboard() {
               <SectionHead
                 icon={<Activity className="h-4 w-4 text-emerald-600" />}
                 iconBg="bg-emerald-50"
-                title="Funding Health"
+                title={translateText("Funding Health")}
               />
               <div className="mt-5 flex justify-around gap-2">
                 <RingStat
-                  label="Goals reached"
+                  label={translateText("Goals reached")}
                   pct={campaigns.length > 0 ? (stats.reached / campaigns.length) * 100 : 0}
                   color="text-emerald-500"
-                  subLabel={`${stats.reached} of ${campaigns.length}`}
+                  subLabel={formatDigits(`${stats.reached} of ${campaigns.length}`)}
                 />
                 <RingStat
-                  label="Overall goal"
+                  label={translateText("Overall goal")}
                   pct={stats.overall}
                   color="text-[#D2252B]"
                   subLabel="raised vs goal"
@@ -993,15 +994,15 @@ export default function SuperAdminDashboard() {
               <div className="mt-6 space-y-3 border-t border-slate-100 pt-4">
                 {(
                   [
-                    { tone: "done" as Tone, count: stats.reached, label: "Goal reached (100%+)" },
-                    { tone: "strong" as Tone, count: stats.strong, label: "On track (50–99%)" },
-                    { tone: "building" as Tone, count: stats.building, label: "Building (under 50%)" },
+                    { tone: "done" as Tone, count: stats.reached, label: translateText("Goal reached (100%+)") },
+                    { tone: "strong" as Tone, count: stats.strong, label: translateText("On track (50–99%)") },
+                    { tone: "building" as Tone, count: stats.building, label: translateText("Building (under 50%)") },
                   ]
                 ).map((row) => (
                   <div key={row.tone}>
                     <div className="flex justify-between text-xs mb-1.5">
-                      <span className="text-slate-600 font-medium">{row.label}</span>
-                      <span className="font-extrabold text-slate-900">{fmtNum(row.count)}</span>
+                      <span className="text-slate-600 font-medium">{translateText(row.label)}</span>
+                      <span className="font-extrabold text-slate-900">{formatDigits(fmtNum(row.count))}</span>
                     </div>
                     <ProgressBar
                       pct={campaigns.length > 0 ? (row.count / campaigns.length) * 100 : 0}
@@ -1018,11 +1019,10 @@ export default function SuperAdminDashboard() {
             <SectionHead
               icon={<Trophy className="h-4 w-4 text-[#D2252B]" />}
               iconBg="bg-red-50"
-              title="Campaign Rankings"
+              title={translateText("Campaign Rankings")}
               right={
                 <span className="text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
-                  {campaigns.length} campaigns
-                </span>
+                  {formatDigits(campaigns.length)} {translateText("campaigns")}</span>
               }
             />
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -1055,22 +1055,22 @@ export default function SuperAdminDashboard() {
 
                       <div className="mt-4">
                         <div className="flex items-end justify-between mb-1.5">
-                          <p className="text-lg font-extrabold text-slate-900">{fmtINR(raisedOf(c))}</p>
-                          <p className="text-xs font-bold text-slate-700">{fmtPct(p)}</p>
+                          <p className="text-lg font-extrabold text-slate-900">{formatDigits(fmtINR(raisedOf(c)))}</p>
+                          <p className="text-xs font-bold text-slate-700">{formatDigits(fmtPct(p))}</p>
                         </div>
                         <ProgressBar pct={p} tone={tone} />
-                        <p className="mt-1.5 text-[11px] text-slate-400">of {fmtINR(c.goalAmount)} goal</p>
+                        <p className="mt-1.5 text-[11px] text-slate-400">{translateText("of")} {formatDigits(fmtINR(c.goalAmount))} {translateText("goal")}</p>
                       </div>
 
                       <div className="mt-auto grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 mt-4">
                         <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Donations</p>
-                          <p className="text-sm font-bold text-slate-900">{fmtNum(c.totalDonations)}</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{translateText("Donations")}</p>
+                          <p className="text-sm font-bold text-slate-900">{formatDigits(fmtNum(c.totalDonations))}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Avg donation</p>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{translateText("Avg donation")}</p>
                           <p className="text-sm font-bold text-slate-900">
-                            {num(c.totalDonations) > 0 ? fmtINR(raisedOf(c) / num(c.totalDonations)) : "—"}
+                            {num(c.totalDonations) > 0 ? formatDigits(fmtINR(raisedOf(c) / num(c.totalDonations))) : "—"}
                           </p>
                         </div>
                       </div>
@@ -1086,8 +1086,8 @@ export default function SuperAdminDashboard() {
             <SectionHead
               icon={<BarChart3 className="h-4 w-4 text-amber-600" />}
               iconBg="bg-amber-50"
-              title="Raised by Cause"
-              right={<span className="text-xs text-slate-400">Across the campaigns listed above</span>}
+              title={translateText("Raised by Cause")}
+              right={<span className="text-xs text-slate-400">{translateText("Across the campaigns listed above")}</span>}
             />
             <div className="mt-5 space-y-5">
               {stats.causes.map((cause) => (
@@ -1096,10 +1096,10 @@ export default function SuperAdminDashboard() {
                     <span className="text-slate-800 font-semibold">{cause.name}</span>
                     <span className="flex items-center gap-3 text-slate-400">
                       <span>
-                        {cause.campaigns} {cause.campaigns === 1 ? "campaign" : "campaigns"}
+                        {formatDigits(cause.campaigns)} {cause.campaigns === 1 ? translateText("campaign") : translateText("campaigns")}
                       </span>
-                      <span>{fmtNum(cause.donations)} donations</span>
-                      <span className="font-extrabold text-slate-900">{fmtINR(cause.raised)}</span>
+                      <span>{formatDigits(fmtNum(cause.donations))} {translateText("donations")}</span>
+                      <span className="font-extrabold text-slate-900">{formatDigits(fmtINR(cause.raised))}</span>
                     </span>
                   </div>
                   <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
@@ -1117,24 +1117,24 @@ export default function SuperAdminDashboard() {
           <div className="rounded-2xl bg-slate-900 p-6 grid grid-cols-2 sm:grid-cols-4 gap-6">
             {[
               {
-                label: "Goal Completion Rate",
-                value: campaigns.length > 0 ? `${Math.round((stats.reached / campaigns.length) * 100)}%` : "—",
-                sub: `${stats.reached} of ${campaigns.length} reached`,
+                label: translateText("Goal Completion Rate"),
+                value: campaigns.length > 0 ? `${formatDigits(Math.round((stats.reached / campaigns.length) * 100))}%` : "—",
+                sub: `${formatDigits(stats.reached)} of ${formatDigits(campaigns.length)} reached`,
               },
-              { label: "Overall Achievement", value: fmtPct(stats.overall), sub: "raised vs combined goal" },
+              { label: translateText("Overall Achievement"), value: formatDigits(fmtPct(stats.overall)), sub: "raised vs combined goal" },
               {
-                label: "Avg Donation Value",
-                value: stats.totalDonations > 0 ? fmtCompact(stats.avgDonation) : "—",
+                label: translateText("Avg Donation Value"),
+                value: stats.totalDonations > 0 ? formatDigits(fmtCompact(stats.avgDonation)) : "—",
                 sub: "per donation",
               },
               {
-                label: "Avg Raised / Campaign",
-                value: campaigns.length > 0 ? fmtCompact(stats.totalRaised / campaigns.length) : "—",
+                label: translateText("Avg Raised / Campaign"),
+                value: campaigns.length > 0 ? formatDigits(fmtCompact(stats.totalRaised / campaigns.length)) : "—",
                 sub: "across ranked campaigns",
               },
             ].map(({ label, value, sub }) => (
               <div key={label}>
-                <p className="text-gray-500 text-xs font-medium mb-1">{label}</p>
+                <p className="text-gray-500 text-xs font-medium mb-1">{translateText(label)}</p>
                 <p className="text-white text-xl font-extrabold">{value}</p>
                 <p className="text-gray-600 text-[10px] mt-0.5">{sub}</p>
               </div>

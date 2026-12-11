@@ -1,4 +1,5 @@
 "use client";
+import { useSuperAdminLanguage } from "@/features/super-admin/i18n/locale";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -348,6 +349,7 @@ function Ring({
   size?: string;
   caption?: string;
 }) {
+  const { formatDigits } = useSuperAdminLanguage();
   const r = 40;
   const c = 2 * Math.PI * r;
   const pct = isNum(value) ? clamp(value) : 0;
@@ -367,7 +369,7 @@ function Ring({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-lg font-bold leading-none text-gray-900">{fmtPct(value)}</span>
+        <span className="text-lg font-bold leading-none text-gray-900">{formatDigits(fmtPct(value))}</span>
         {caption ? <span className="mt-1 text-[10px] font-medium uppercase tracking-wide text-gray-400">{caption}</span> : null}
       </div>
     </div>
@@ -389,13 +391,14 @@ function SectionTitle({
   subtitle?: string;
   right?: ReactNode;
 }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex items-end gap-4">
-        <span className="text-sm font-bold tabular-nums text-red-600">{index}</span>
+        <span className="text-sm font-bold tabular-nums text-red-600">{formatDigits(index)}</span>
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-gray-900">{title}</h2>
-          {subtitle ? <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p> : null}
+          <h2 className="text-xl font-bold tracking-tight text-gray-900">{translateText(title)}</h2>
+          {subtitle ? <p className="mt-0.5 text-sm text-gray-500">{translateText(subtitle)}</p> : null}
         </div>
       </div>
       {right}
@@ -418,30 +421,30 @@ function MiniTile({
   hint?: string;
   tone?: Tone;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText(label)}</p>
       <p className={`mt-1.5 text-2xl font-bold tracking-tight ${valueCls[tone]}`}>{value}</p>
-      {hint ? <p className="mt-1 text-xs text-gray-500">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-gray-500">{translateText(hint)}</p> : null}
     </div>
   );
 }
 
 function Delta({ percent }: { percent: number | null | undefined }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   if (!isNum(percent)) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600 ring-1 ring-inset ring-gray-200">
         <FiMinus className="h-3 w-3" />
-        No previous baseline
-      </span>
+        {translateText("No previous baseline")}</span>
     );
   }
   if (percent === 0) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600 ring-1 ring-inset ring-gray-200">
         <FiMinus className="h-3 w-3" />
-        No change
-      </span>
+        {translateText("No change")}</span>
     );
   }
   const up = percent > 0;
@@ -453,7 +456,7 @@ function Delta({ percent }: { percent: number | null | undefined }) {
     >
       {up ? <FiArrowUpRight className="h-3 w-3" /> : <FiArrowDownRight className="h-3 w-3" />}
       {up ? "+" : ""}
-      {fmtPct(percent)}
+      {formatDigits(fmtPct(percent))}
     </span>
   );
 }
@@ -475,11 +478,12 @@ function RibbonCell({
   icon: ReactNode;
   tone?: Tone;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div className="bg-white p-5">
       <div className="flex items-center gap-2 text-red-600">
         {icon}
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{label}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText(label)}</p>
       </div>
       <p className={`mt-3 text-3xl font-bold tracking-tight ${valueCls[tone]}`}>{value}</p>
       {sub ? <div className="mt-1.5 text-xs text-gray-500">{sub}</div> : null}
@@ -494,11 +498,12 @@ interface LedgerRow {
 }
 
 function LedgerCard({ title, icon, rows }: { title: string; icon: ReactNode; rows: LedgerRow[] }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div className="rounded-2xl border border-gray-200 bg-gray-50/70 p-5">
       <div className="flex items-center gap-2.5">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 text-white">{icon}</div>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900">{title}</h3>
+        <h3 className="text-sm font-bold uppercase tracking-wider text-gray-900">{translateText(title)}</h3>
       </div>
       <dl className="mt-4">
         {rows.map((r) => (
@@ -506,7 +511,7 @@ function LedgerCard({ title, icon, rows }: { title: string; icon: ReactNode; row
             key={r.label}
             className="flex items-center justify-between gap-3 border-b border-dashed border-gray-300 py-2.5 last:border-b-0"
           >
-            <dt className="text-sm text-gray-600">{r.label}</dt>
+            <dt className="text-sm text-gray-600">{translateText(r.label)}</dt>
             <dd className={`text-sm font-bold ${valueCls[r.tone ?? "neutral"]}`}>{r.value}</dd>
           </div>
         ))}
@@ -516,97 +521,98 @@ function LedgerCard({ title, icon, rows }: { title: string; icon: ReactNode; row
 }
 
 function ExecutiveSummarySection({ s }: { s: ExecutiveSummary }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   return (
     <section className="space-y-5">
-      <SectionTitle index="01" title="Executive Summary" subtitle="The six numbers that define the platform right now" />
+      <SectionTitle index="01" title={translateText("Executive Summary")} subtitle={translateText("The six numbers that define the platform right now")} />
 
       <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 sm:grid-cols-2 xl:grid-cols-6">
         <RibbonCell
-          label="Total Users"
-          value={fmtInt(s.totalUsers)}
+          label={translateText("Total Users")}
+          value={formatDigits(fmtInt(s.totalUsers))}
           icon={<FiUsers className="h-4 w-4" />}
-          sub={`${fmtInt(s.newUsersLast90Days)} joined in 90 days`}
+          sub={translateText("{0} joined in 90 days", formatDigits(fmtInt(s.newUsersLast90Days)))}
         />
         <RibbonCell
-          label="Active Contributors"
-          value={fmtInt(s.activeContributors)}
+          label={translateText("Active Contributors")}
+          value={formatDigits(fmtInt(s.activeContributors))}
           icon={<FiActivity className="h-4 w-4" />}
-          sub="Donated, registered or created a campaign"
+          sub={translateText("Donated, registered or created a campaign")}
         />
         <RibbonCell
-          label="Donation Amount"
-          value={fmtINR(s.successfulDonationAmount, true)}
+          label={translateText("Donation Amount")}
+          value={formatDigits(fmtINR(s.successfulDonationAmount, true))}
           icon={<FiHeart className="h-4 w-4" />}
           tone="brand"
-          sub={`${fmtInt(s.successfulDonationTransactions)} successful transactions`}
+          sub={translateText("{0} successful transactions", formatDigits(fmtInt(s.successfulDonationTransactions)))}
         />
         <RibbonCell
-          label="Campaign Approvals"
-          value={fmtInt(s.pendingCampaigns)}
+          label={translateText("Campaign Approvals")}
+          value={formatDigits(fmtInt(s.pendingCampaigns))}
           icon={<FiClock className="h-4 w-4" />}
           tone={n0(s.pendingCampaigns) > 0 ? "warn" : "neutral"}
-          sub="Pending admin approval"
+          sub={translateText("Pending admin approval")}
         />
         <RibbonCell
-          label="Pending Payments"
-          value={fmtInt(s.pendingPayments)}
+          label={translateText("Pending Payments")}
+          value={formatDigits(fmtInt(s.pendingPayments))}
           icon={<FiCreditCard className="h-4 w-4" />}
           tone={n0(s.pendingPayments) > 0 ? "warn" : "neutral"}
-          sub={`${fmtInt(s.failedPayments)} failed`}
+          sub={translateText("{0} failed", formatDigits(fmtInt(s.failedPayments)))}
         />
         <RibbonCell
-          label="Pending NGOs"
-          value={fmtInt(s.pendingNgos)}
+          label={translateText("Pending NGOs")}
+          value={formatDigits(fmtInt(s.pendingNgos))}
           icon={<FiShield className="h-4 w-4" />}
           tone={n0(s.pendingNgos) > 0 ? "bad" : "neutral"}
-          sub={`of ${fmtInt(s.totalNgos)} total NGOs`}
+          sub={translateText("of {0} total NGOs", formatDigits(fmtInt(s.totalNgos)))}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <LedgerCard
-          title="People"
+          title={translateText("People")}
           icon={<FiUsers className="h-4 w-4" />}
           rows={[
-            { label: "New users · last 30 days", value: fmtInt(s.newUsersLast30Days) },
-            { label: "User growth", value: <Delta percent={s.userGrowthPercent} /> },
-            { label: "Donor users", value: fmtInt(s.donorUsers) },
-            { label: "Volunteer users", value: fmtInt(s.volunteerUsers) },
+            { label: translateText("New users · last 30 days"), value: formatDigits(fmtInt(s.newUsersLast30Days)) },
+            { label: translateText("User growth"), value: <Delta percent={s.userGrowthPercent} /> },
+            { label: translateText("Donor users"), value: formatDigits(fmtInt(s.donorUsers)) },
+            { label: translateText("Volunteer users"), value: formatDigits(fmtInt(s.volunteerUsers)) },
           ]}
         />
         <LedgerCard
-          title="NGOs"
+          title={translateText("NGOs")}
           icon={<FiShield className="h-4 w-4" />}
           rows={[
-            { label: "Total NGOs", value: fmtInt(s.totalNgos) },
-            { label: "Verified NGOs", value: fmtInt(s.verifiedNgos), tone: "good" },
-            { label: "Pending NGOs", value: fmtInt(s.pendingNgos), tone: n0(s.pendingNgos) > 0 ? "warn" : "neutral" },
+            { label: translateText("Total NGOs"), value: formatDigits(fmtInt(s.totalNgos)) },
+            { label: translateText("Verified NGOs"), value: formatDigits(fmtInt(s.verifiedNgos)), tone: "good" },
+            { label: translateText("Pending NGOs"), value: formatDigits(fmtInt(s.pendingNgos)), tone: n0(s.pendingNgos) > 0 ? "warn" : "neutral" },
           ]}
         />
         <LedgerCard
-          title="Campaigns"
+          title={translateText("Campaigns")}
           icon={<FiFlag className="h-4 w-4" />}
           rows={[
-            { label: "Total campaigns", value: fmtInt(s.totalCampaigns) },
-            { label: "Active campaigns", value: fmtInt(s.activeCampaigns), tone: "good" },
-            { label: "Approved campaigns", value: fmtInt(s.approvedCampaigns) },
+            { label: translateText("Total campaigns"), value: formatDigits(fmtInt(s.totalCampaigns)) },
+            { label: translateText("Active campaigns"), value: formatDigits(fmtInt(s.activeCampaigns)), tone: "good" },
+            { label: translateText("Approved campaigns"), value: formatDigits(fmtInt(s.approvedCampaigns)) },
             {
-              label: "Pending approvals",
-              value: fmtInt(s.pendingCampaigns),
+              label: translateText("Pending approvals"),
+              value: formatDigits(fmtInt(s.pendingCampaigns)),
               tone: n0(s.pendingCampaigns) > 0 ? "warn" : "neutral",
             },
           ]}
         />
         <LedgerCard
-          title="Payments & Events"
+          title={translateText("Payments & Events")}
           icon={<FiCreditCard className="h-4 w-4" />}
           rows={[
-            { label: "Successful transactions", value: fmtInt(s.successfulDonationTransactions) },
-            { label: "Successful amount", value: fmtINR(s.successfulDonationAmount, true), tone: "brand" },
-            { label: "Failed payments", value: fmtInt(s.failedPayments), tone: n0(s.failedPayments) > 0 ? "bad" : "neutral" },
-            { label: "Pending payments", value: fmtInt(s.pendingPayments), tone: n0(s.pendingPayments) > 0 ? "warn" : "neutral" },
-            { label: "Active events", value: fmtInt(s.activeEvents) },
-            { label: "Volunteer attendance rate", value: fmtPct(s.attendanceRatePercent) },
+            { label: translateText("Successful transactions"), value: formatDigits(fmtInt(s.successfulDonationTransactions)) },
+            { label: translateText("Successful amount"), value: formatDigits(fmtINR(s.successfulDonationAmount, true)), tone: "brand" },
+            { label: translateText("Failed payments"), value: formatDigits(fmtInt(s.failedPayments)), tone: n0(s.failedPayments) > 0 ? "bad" : "neutral" },
+            { label: translateText("Pending payments"), value: formatDigits(fmtInt(s.pendingPayments)), tone: n0(s.pendingPayments) > 0 ? "warn" : "neutral" },
+            { label: translateText("Active events"), value: formatDigits(fmtInt(s.activeEvents)) },
+            { label: translateText("Volunteer attendance rate"), value: formatDigits(fmtPct(s.attendanceRatePercent)) },
           ]}
         />
       </div>
@@ -631,11 +637,12 @@ function CompareRow({
   max: number;
   tone: Tone;
 }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between text-sm">
-        <span className="text-gray-600">{label}</span>
-        <span className="font-bold text-gray-900">{display}</span>
+        <span className="text-gray-600">{translateText(label)}</span>
+        <span className="font-bold text-gray-900">{formatDigits(display)}</span>
       </div>
       <Bar value={max > 0 ? (value / max) * 100 : 0} tone={tone} height="h-3" />
     </div>
@@ -653,12 +660,13 @@ function TrendCard({
   badge?: ReactNode;
   children: ReactNode;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <Panel className="p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600">{icon}</div>
-          <h3 className="text-sm font-bold text-gray-900">{title}</h3>
+          <h3 className="text-sm font-bold text-gray-900">{translateText(title)}</h3>
         </div>
         {badge}
       </div>
@@ -668,6 +676,7 @@ function TrendCard({
 }
 
 function TrendsSection({ t }: { t: Trends }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const ua = t.userAcquisition ?? {};
   const dv = t.successfulDonationValue ?? {};
   const vr = t.volunteerRegistrations ?? {};
@@ -685,20 +694,20 @@ function TrendsSection({ t }: { t: Trends }) {
     <section className="space-y-5">
       <SectionTitle
         index="02"
-        title="Growth & Trend Intelligence"
-        subtitle="Current period compared with the period before it"
+        title={translateText("Growth & Trend Intelligence")}
+        subtitle={translateText("Current period compared with the period before it")}
       />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <TrendCard title="User acquisition" icon={<FiUsers className="h-4 w-4" />} badge={<Delta percent={ua.changePercent} />}>
+        <TrendCard title={translateText("User acquisition")} icon={<FiUsers className="h-4 w-4" />} badge={<Delta percent={ua.changePercent} />}>
           <CompareRow
-            label={uaDays ? `Last ${uaDays} days` : "Current period"}
+            label={uaDays ? translateText("Last {0} days", uaDays) : translateText("Current period")}
             value={n0(ua.currentPeriodUsers)}
             display={`${fmtInt(ua.currentPeriodUsers)} users`}
             max={uaMax}
             tone="brand"
           />
           <CompareRow
-            label={uaDays ? `Preceding ${uaDays} days` : "Previous period"}
+            label={uaDays ? translateText("Preceding {0} days", uaDays) : translateText("Previous period")}
             value={n0(ua.previousPeriodUsers)}
             display={`${fmtInt(ua.previousPeriodUsers)} users`}
             max={uaMax}
@@ -707,19 +716,19 @@ function TrendsSection({ t }: { t: Trends }) {
         </TrendCard>
 
         <TrendCard
-          title="Successful donation value"
+          title={translateText("Successful donation value")}
           icon={<FiHeart className="h-4 w-4" />}
           badge={<Delta percent={dv.changePercent} />}
         >
           <CompareRow
-            label={dvDays ? `Last ${dvDays} days` : "Current period"}
+            label={dvDays ? translateText("Last {0} days", dvDays) : translateText("Current period")}
             value={n0(dv.currentPeriod)}
             display={fmtINR(dv.currentPeriod, true)}
             max={dvMax}
             tone="brand"
           />
           <CompareRow
-            label={dvDays ? `Preceding ${dvDays} days` : "Previous period"}
+            label={dvDays ? translateText("Preceding {0} days", dvDays) : translateText("Previous period")}
             value={n0(dv.previousPeriod)}
             display={fmtINR(dv.previousPeriod, true)}
             max={dvMax}
@@ -728,25 +737,24 @@ function TrendsSection({ t }: { t: Trends }) {
           {noBaseline ? (
             <p className="flex items-start gap-2 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
               <FiInfo className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
-              No percentage comparison is available because the previous period has no recorded successful donations.
-            </p>
+              {translateText("No percentage comparison is available because the previous period has no recorded successful donations.")}</p>
           ) : null}
         </TrendCard>
 
         <TrendCard
-          title="Volunteer registrations"
+          title={translateText("Volunteer registrations")}
           icon={<FiUserCheck className="h-4 w-4" />}
-          badge={vrShare !== null ? <Chip tone="neutral">{fmtPct(vrShare)} of total are recent</Chip> : undefined}
+          badge={vrShare !== null ? <Chip tone="neutral">{formatDigits(fmtPct(vrShare))} {translateText("of total are recent")}</Chip> : undefined}
         >
           <CompareRow
-            label="Last 30 days"
+            label={translateText("Last 30 days")}
             value={n0(vr.last30Days)}
             display={`${fmtInt(vr.last30Days)} registrations`}
             max={vrTotal}
             tone="brand"
           />
           <CompareRow
-            label="All time"
+            label={translateText("All time")}
             value={vrTotal}
             display={`${fmtInt(vr.total)} registrations`}
             max={vrTotal}
@@ -772,10 +780,11 @@ interface QueueDef {
 }
 
 function BottleneckSection({ q }: { q: OperationalQueues }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const queues: QueueDef[] = [
     {
       key: "ngo",
-      label: "Pending NGO verification",
+      label: translateText("Pending NGO verification"),
       count: q.pendingNgoVerification,
       desc: "NGOs waiting for verification or a status review.",
       icon: <FiShield className="h-5 w-5" />,
@@ -783,7 +792,7 @@ function BottleneckSection({ q }: { q: OperationalQueues }) {
     },
     {
       key: "approvals",
-      label: "Pending campaign approvals",
+      label: translateText("Pending campaign approvals"),
       count: q.pendingCampaignApprovals,
       desc: "Campaigns awaiting admin approval before they can go live.",
       icon: <FiFlag className="h-5 w-5" />,
@@ -791,7 +800,7 @@ function BottleneckSection({ q }: { q: OperationalQueues }) {
     },
     {
       key: "pay-pending",
-      label: "Pending payments",
+      label: translateText("Pending payments"),
       count: q.pendingPayments,
       desc: "Payments stored as pending. They may need reconciliation.",
       icon: <FiClock className="h-5 w-5" />,
@@ -799,7 +808,7 @@ function BottleneckSection({ q }: { q: OperationalQueues }) {
     },
     {
       key: "pay-failed",
-      label: "Failed payments",
+      label: translateText("Failed payments"),
       count: q.failedPayments,
       desc: "Payments recorded with a failed status.",
       icon: <FiXCircle className="h-5 w-5" />,
@@ -807,7 +816,7 @@ function BottleneckSection({ q }: { q: OperationalQueues }) {
     },
     {
       key: "unable",
-      label: "Verified NGOs unable to receive donations",
+      label: translateText("Verified NGOs unable to receive donations"),
       count: q.verifiedNgosUnableToReceiveDonations,
       desc: "Verified NGOs that cannot currently accept donations.",
       icon: <FiAlertTriangle className="h-5 w-5" />,
@@ -819,14 +828,14 @@ function BottleneckSection({ q }: { q: OperationalQueues }) {
 
   return (
     <section className="space-y-5">
-      <SectionTitle index="03" title="Operational Bottlenecks" subtitle="Where work is waiting on the team" />
+      <SectionTitle index="03" title={translateText("Operational Bottlenecks")} subtitle={translateText("Where work is waiting on the team")} />
       <div className="rounded-3xl bg-gray-900 p-5 sm:p-8">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-red-400">Queue overview</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-red-400">{translateText("Queue overview")}</p>
             <p className="mt-1 text-2xl font-bold text-white">
-              {fmtInt(open)} open {plural(open, "item", "items")}
-              <span className="ml-2 text-base font-medium text-gray-400">across {queues.length} queues</span>
+              {formatDigits(fmtInt(open))} {translateText("open")} {plural(open, "item", "items")}
+              <span className="ml-2 text-base font-medium text-gray-400">{translateText("across")} {formatDigits(queues.length)} {translateText("queues")}</span>
             </p>
           </div>
         </div>
@@ -835,10 +844,10 @@ function BottleneckSection({ q }: { q: OperationalQueues }) {
             const c = n0(item.count);
             const status =
               c === 0
-                ? { label: "Clear", cls: "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30" }
+                ? { label: translateText("Clear"), cls: "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30" }
                 : item.severity === "critical"
-                ? { label: "Critical", cls: "bg-red-500/20 text-red-300 ring-red-500/40" }
-                : { label: "Attention", cls: "bg-amber-500/15 text-amber-300 ring-amber-500/30" };
+                ? { label: translateText("Critical"), cls: "bg-red-500/20 text-red-300 ring-red-500/40" }
+                : { label: translateText("Attention"), cls: "bg-amber-500/15 text-amber-300 ring-amber-500/30" };
             return (
               <div key={item.key} className="flex flex-col rounded-2xl border border-gray-700 bg-gray-800/60 p-5">
                 <div className="flex items-center justify-between">
@@ -846,11 +855,11 @@ function BottleneckSection({ q }: { q: OperationalQueues }) {
                     {item.icon}
                   </div>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${status.cls}`}>
-                    {status.label}
+                    {translateText(status.label)}
                   </span>
                 </div>
-                <p className="mt-5 text-4xl font-bold tracking-tight text-white">{fmtInt(item.count)}</p>
-                <p className="mt-1 text-sm font-semibold text-gray-100">{item.label}</p>
+                <p className="mt-5 text-4xl font-bold tracking-tight text-white">{formatDigits(fmtInt(item.count))}</p>
+                <p className="mt-1 text-sm font-semibold text-gray-100">{translateText(item.label)}</p>
                 <p className="mt-2 text-xs leading-relaxed text-gray-400">{item.desc}</p>
               </div>
             );
@@ -866,19 +875,19 @@ function BottleneckSection({ q }: { q: OperationalQueues }) {
 /* -------------------------------------------------------------------------- */
 
 function AlertsPanel({ alerts }: { alerts: AlertItem[] }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const sorted = useMemo(
     () => [...alerts].sort((a, b) => severityStyle(a.severity).rank - severityStyle(b.severity).rank),
     [alerts]
   );
   return (
     <div>
-      <SectionTitle index="04" title="Critical Alerts" subtitle="Signals raised by the platform" />
+      <SectionTitle index="04" title={translateText("Critical Alerts")} subtitle={translateText("Signals raised by the platform")} />
       <div className="mt-5 space-y-3">
         {sorted.length === 0 ? (
           <Panel className="flex items-center gap-3 p-5 text-sm text-gray-600">
             <FiCheckCircle className="h-5 w-5 text-emerald-600" />
-            No alerts at the moment. Nothing needs escalation.
-          </Panel>
+            {translateText("No alerts at the moment. Nothing needs escalation.")}</Panel>
         ) : (
           sorted.map((a, i) => {
             const sev = severityStyle(a.severity);
@@ -892,19 +901,19 @@ function AlertsPanel({ alerts }: { alerts: AlertItem[] }) {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ring-1 ring-inset ${sev.chip}`}>
-                        {sev.label}
+                        {translateText(sev.label)}
                       </span>
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                        {humanize(a.category)}
+                        {translateText(humanize(a.category))}
                       </span>
                     </div>
-                    <p className="mt-2 text-sm font-bold text-gray-900">{a.title ?? "Untitled alert"}</p>
-                    {a.message ? <p className="mt-0.5 text-sm text-gray-500">{a.message}</p> : null}
+                    <p className="mt-2 text-sm font-bold text-gray-900">{a.title ? formatDigits(translateText(a.title)) : translateText("Untitled alert")}</p>
+                    {a.message ? <p className="mt-0.5 text-sm text-gray-500">{formatDigits(translateText(a.message))}</p> : null}
                   </div>
                   {isNum(a.count) ? (
                     <div className="shrink-0 text-right">
-                      <p className="text-2xl font-bold leading-none text-gray-900">{fmtInt(a.count)}</p>
-                      <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">affected</p>
+                      <p className="text-2xl font-bold leading-none text-gray-900">{formatDigits(fmtInt(a.count))}</p>
+                      <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">{translateText("affected")}</p>
                     </div>
                   ) : null}
                 </div>
@@ -918,24 +927,24 @@ function AlertsPanel({ alerts }: { alerts: AlertItem[] }) {
 }
 
 function ActionsPanel({ actions }: { actions: ActionItem[] }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const sorted = useMemo(
     () => [...actions].sort((a, b) => severityStyle(a.priority).rank - severityStyle(b.priority).rank),
     [actions]
   );
   return (
     <div>
-      <SectionTitle index="05" title="Recommended Actions" subtitle="What management should do next" />
+      <SectionTitle index="05" title={translateText("Recommended Actions")} subtitle={translateText("What management should do next")} />
       <Panel className="mt-5 overflow-hidden">
         <div className="flex items-center gap-2 bg-red-600 px-5 py-3 text-white">
           <FiTarget className="h-4 w-4" />
-          <p className="text-xs font-bold uppercase tracking-widest">Action queue</p>
-          <span className="ml-auto rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{sorted.length}</span>
+          <p className="text-xs font-bold uppercase tracking-widest">{translateText("Action queue")}</p>
+          <span className="ml-auto rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{formatDigits(sorted.length)}</span>
         </div>
         {sorted.length === 0 ? (
           <p className="flex items-center gap-3 p-5 text-sm text-gray-600">
             <FiInbox className="h-5 w-5 text-gray-400" />
-            No recommended actions right now.
-          </p>
+            {translateText("No recommended actions right now.")}</p>
         ) : (
           <ol className="divide-y divide-gray-100">
             {sorted.map((a, i) => {
@@ -947,20 +956,18 @@ function ActionsPanel({ actions }: { actions: ActionItem[] }) {
                       sev.rank === 0 ? "bg-red-600 text-white" : "bg-gray-100 text-gray-600"
                     }`}
                   >
-                    {i + 1}
+                    {formatDigits(i + 1)}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-bold text-gray-900">{a.title ?? "Untitled action"}</p>
+                      <p className="text-sm font-bold text-gray-900">{a.title ? formatDigits(translateText(a.title)) : translateText("Untitled action")}</p>
                       <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ring-1 ring-inset ${sev.chip}`}>
-                        {sev.label} priority
-                      </span>
+                        {translateText(sev.label)} {translateText("priority")}</span>
                     </div>
-                    {a.reason ? <p className="mt-1 text-sm text-gray-500">{a.reason}</p> : null}
+                    {a.reason ? <p className="mt-1 text-sm text-gray-500">{translateText(a.reason)}</p> : null}
                     {isNum(a.count) ? (
                       <p className="mt-2 text-xs font-semibold text-gray-700">
-                        {fmtInt(a.count)} {plural(a.count, "record", "records")} affected
-                      </p>
+                        {formatDigits(fmtInt(a.count))} {plural(a.count, "record", "records")} {translateText("affected")}</p>
                     ) : null}
                   </div>
                 </li>
@@ -986,6 +993,7 @@ function endRank(d: number | null | undefined): number {
 }
 
 function CampaignSection({ ca }: { ca: CampaignAchievement }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const [filter, setFilter] = useState<CampFilter>("all");
   const [sort, setSort] = useState<CampSort>("achAsc");
 
@@ -1046,34 +1054,34 @@ function CampaignSection({ ca }: { ca: CampaignAchievement }) {
     }`;
 
   const filters: { key: CampFilter; label: string }[] = [
-    { key: "all", label: "All" },
-    { key: "low", label: "Below 25%" },
-    { key: "none", label: "No funds raised" },
-    { key: "soon", label: "Ending in 7 days" },
-    { key: "ended", label: "Past end date" },
+    { key: "all", label: translateText("All") },
+    { key: "low", label: translateText("Below 25%") },
+    { key: "none", label: translateText("No funds raised") },
+    { key: "soon", label: translateText("Ending in 7 days") },
+    { key: "ended", label: translateText("Past end date") },
   ];
 
   return (
     <section className="space-y-5">
       <SectionTitle
         index="06"
-        title="Campaign Intelligence"
-        subtitle="Goal achievement across active campaigns"
+        title={translateText("Campaign Intelligence")}
+        subtitle={translateText("Goal achievement across active campaigns")}
       />
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <MiniTile label="Active campaigns" value={fmtInt(ca.activeCampaigns)} tone="brand" />
+        <MiniTile label={translateText("Active campaigns")} value={formatDigits(fmtInt(ca.activeCampaigns))} tone="brand" />
         <MiniTile
-          label="Below 25% of goal"
-          value={fmtInt(ca.under25PercentOfGoal)}
+          label={translateText("Below 25% of goal")}
+          value={formatDigits(fmtInt(ca.under25PercentOfGoal))}
           tone={n0(ca.under25PercentOfGoal) > 0 ? "warn" : "neutral"}
-          hint="Heuristic indicator"
+          hint={translateText("Heuristic indicator")}
         />
         <MiniTile
-          label="No successful donations"
-          value={fmtInt(ca.withNoSuccessfulDonations)}
+          label={translateText("No successful donations")}
+          value={formatDigits(fmtInt(ca.withNoSuccessfulDonations))}
           tone={n0(ca.withNoSuccessfulDonations) > 0 ? "warn" : "neutral"}
         />
-        <MiniTile label="Ending within 7 days" value={fmtInt(ca.endingWithin7Days)} />
+        <MiniTile label={translateText("Ending within 7 days")} value={formatDigits(fmtInt(ca.endingWithin7Days))} />
       </div>
 
       <Panel className="p-5">
@@ -1081,21 +1089,21 @@ function CampaignSection({ ca }: { ca: CampaignAchievement }) {
           <div className="flex gap-2 overflow-x-auto pb-1">
             {filters.map((f) => (
               <button key={f.key} type="button" onClick={() => setFilter(f.key)} className={chip(filter === f.key)}>
-                {f.label} <span className="ml-1 opacity-70">{counts[f.key]}</span>
+                {translateText(f.label)} <span className="ml-1 opacity-70">{formatDigits(counts[f.key])}</span>
               </button>
             ))}
           </div>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as CampSort)}
-            aria-label="Sort campaigns"
+            aria-label={translateText("Sort campaigns")}
             className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
           >
-            <option value="achAsc">Sort: Lowest achievement</option>
-            <option value="achDesc">Sort: Highest achievement</option>
-            <option value="endSoon">Sort: Ending soonest</option>
-            <option value="raised">Sort: Amount raised</option>
-            <option value="goal">Sort: Goal amount</option>
+            <option value="achAsc">{translateText("Sort: Lowest achievement")}</option>
+            <option value="achDesc">{translateText("Sort: Highest achievement")}</option>
+            <option value="endSoon">{translateText("Sort: Ending soonest")}</option>
+            <option value="raised">{translateText("Sort: Amount raised")}</option>
+            <option value="goal">{translateText("Sort: Goal amount")}</option>
           </select>
         </div>
 
@@ -1104,19 +1112,18 @@ function CampaignSection({ ca }: { ca: CampaignAchievement }) {
             <thead className="bg-gray-50">
               <tr className="text-left text-xs uppercase tracking-wider text-gray-500">
                 <th className="px-4 py-3 font-semibold">ID</th>
-                <th className="px-4 py-3 font-semibold">Campaign</th>
-                <th className="px-4 py-3 text-right font-semibold">Goal</th>
-                <th className="px-4 py-3 text-right font-semibold">Raised</th>
-                <th className="min-w-[200px] px-4 py-3 font-semibold">Achievement</th>
-                <th className="px-4 py-3 font-semibold">Timeline</th>
+                <th className="px-4 py-3 font-semibold">{translateText("Campaign")}</th>
+                <th className="px-4 py-3 text-right font-semibold">{translateText("Goal")}</th>
+                <th className="px-4 py-3 text-right font-semibold">{translateText("Raised")}</th>
+                <th className="min-w-[200px] px-4 py-3 font-semibold">{translateText("Achievement")}</th>
+                <th className="px-4 py-3 font-semibold">{translateText("Timeline")}</th>
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-gray-500">
-                    No campaigns match this filter.
-                  </td>
+                    {translateText("No campaigns match this filter.")}</td>
                 </tr>
               ) : (
                 rows.map((c) => {
@@ -1127,14 +1134,14 @@ function CampaignSection({ ca }: { ca: CampaignAchievement }) {
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-gray-500">#{c.id}</td>
                       <td className="max-w-[320px] px-4 py-3 font-semibold text-gray-900">
                         <span className="block truncate" title={c.title ?? ""}>
-                          {c.title?.trim() || "Untitled campaign"}
+                          {c.title?.trim() || translateText("Untitled campaign")}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right text-gray-700">
-                        {isNum(c.goalAmount) && c.goalAmount > 0 ? fmtINR(c.goalAmount) : "No goal"}
+                        {isNum(c.goalAmount) && c.goalAmount > 0 ? formatDigits(fmtINR(c.goalAmount)) : translateText("No goal")}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-gray-900">
-                        {fmtINR(c.raisedAmount)}
+                        {formatDigits(fmtINR(c.raisedAmount))}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -1142,12 +1149,12 @@ function CampaignSection({ ca }: { ca: CampaignAchievement }) {
                             <Bar value={isNum(c.achievementPercent) ? c.achievementPercent : 0} tone={tone} height="h-2.5" />
                           </div>
                           <span className={`w-16 text-right text-xs font-bold ${valueCls[tone]}`}>
-                            {fmtPct(c.achievementPercent)}
+                            {formatDigits(fmtPct(c.achievementPercent))}
                           </span>
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <Chip tone={d.tone}>{d.text}</Chip>
+                        <Chip tone={d.tone}>{formatDigits(d.text)}</Chip>
                       </td>
                     </tr>
                   );
@@ -1157,10 +1164,7 @@ function CampaignSection({ ca }: { ca: CampaignAchievement }) {
           </table>
         </div>
         <p className="mt-3 text-xs text-gray-400">
-          Showing {fmtInt(rows.length)} of {fmtInt(list.length)} listed campaigns
-          {isNum(ca.activeCampaigns) ? ` · ${fmtInt(ca.activeCampaigns)} active in total` : ""}. Past-end-date campaigns are
-          shown for context only and are not treated as failed.
-        </p>
+          {translateText("Showing")} {formatDigits(fmtInt(rows.length))} {translateText("of")} {formatDigits(fmtInt(list.length))} {translateText("listed campaigns")}{isNum(ca.activeCampaigns) ? translateText(" · {0} active in total", formatDigits(fmtInt(ca.activeCampaigns))) : ""}{translateText(". Past-end-date campaigns are shown for context only and are not treated as failed.")}</p>
       </Panel>
     </section>
   );
@@ -1171,6 +1175,7 @@ function CampaignSection({ ca }: { ca: CampaignAchievement }) {
 /* -------------------------------------------------------------------------- */
 
 function NgoSection({ ngo }: { ngo: NgoReadiness }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const total = n0(ngo.total);
   const verified = n0(ngo.verified);
   const pending = n0(ngo.pendingReview);
@@ -1180,12 +1185,12 @@ function NgoSection({ ngo }: { ngo: NgoReadiness }) {
 
   return (
     <section className="space-y-5">
-      <SectionTitle index="07" title="NGO Readiness" subtitle="Verification and donation readiness across partner NGOs" />
+      <SectionTitle index="07" title={translateText("NGO Readiness")} subtitle={translateText("Verification and donation readiness across partner NGOs")} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Panel className="flex flex-col items-center gap-5 p-6 sm:flex-row xl:col-span-1 xl:flex-col xl:items-center">
-          <Ring value={rate} tone="brand" size="h-36 w-36" caption="verified" />
+          <Ring value={rate} tone="brand" size="h-36 w-36" caption={translateText("verified")} />
           <div className="w-full">
-            <p className="text-sm font-bold text-gray-900">Verification breakdown</p>
+            <p className="text-sm font-bold text-gray-900">{translateText("Verification breakdown")}</p>
             <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-gray-100">
               <div className="bg-emerald-500" style={{ width: `${pct(verified)}%` }} />
               <div className="bg-amber-500" style={{ width: `${pct(pending)}%` }} />
@@ -1195,24 +1200,21 @@ function NgoSection({ ngo }: { ngo: NgoReadiness }) {
               <li className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  Verified
-                </span>
-                <span className="font-bold text-gray-900">{fmtInt(ngo.verified)}</span>
+                  {translateText("Verified")}</span>
+                <span className="font-bold text-gray-900">{formatDigits(fmtInt(ngo.verified))}</span>
               </li>
               <li className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-amber-500" />
-                  Pending review
-                </span>
-                <span className="font-bold text-gray-900">{fmtInt(ngo.pendingReview)}</span>
+                  {translateText("Pending review")}</span>
+                <span className="font-bold text-gray-900">{formatDigits(fmtInt(ngo.pendingReview))}</span>
               </li>
               {other > 0 ? (
                 <li className="flex items-center justify-between">
                   <span className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-gray-400" />
-                    Other statuses
-                  </span>
-                  <span className="font-bold text-gray-900">{fmtInt(other)}</span>
+                    {translateText("Other statuses")}</span>
+                  <span className="font-bold text-gray-900">{formatDigits(fmtInt(other))}</span>
                 </li>
               ) : null}
             </ul>
@@ -1220,34 +1222,32 @@ function NgoSection({ ngo }: { ngo: NgoReadiness }) {
         </Panel>
 
         <div className="grid grid-cols-2 gap-4 xl:col-span-2">
-          <MiniTile label="Total NGOs" value={fmtInt(ngo.total)} />
-          <MiniTile label="Verified NGOs" value={fmtInt(ngo.verified)} tone="good" />
+          <MiniTile label={translateText("Total NGOs")} value={formatDigits(fmtInt(ngo.total))} />
+          <MiniTile label={translateText("Verified NGOs")} value={formatDigits(fmtInt(ngo.verified))} tone="good" />
           <MiniTile
-            label="Pending review"
-            value={fmtInt(ngo.pendingReview)}
+            label={translateText("Pending review")}
+            value={formatDigits(fmtInt(ngo.pendingReview))}
             tone={n0(ngo.pendingReview) > 0 ? "warn" : "neutral"}
           />
           <MiniTile
-            label="Verified, unable to receive donations"
-            value={fmtInt(ngo.unableToReceiveDonations)}
+            label={translateText("Verified, unable to receive donations")}
+            value={formatDigits(fmtInt(ngo.unableToReceiveDonations))}
             tone={n0(ngo.unableToReceiveDonations) > 0 ? "bad" : "good"}
-            hint={n0(ngo.unableToReceiveDonations) === 0 ? "All verified NGOs can receive donations" : undefined}
+            hint={n0(ngo.unableToReceiveDonations) === 0 ? translateText("All verified NGOs can receive donations") : undefined}
           />
           <div className="col-span-2 rounded-xl border border-gray-200 bg-gray-50/70 p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">NGOs with no campaigns</p>
-                <p className="mt-1.5 text-2xl font-bold tracking-tight text-gray-900">{fmtInt(ngo.withNoCampaigns)}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("NGOs with no campaigns")}</p>
+                <p className="mt-1.5 text-2xl font-bold tracking-tight text-gray-900">{formatDigits(fmtInt(ngo.withNoCampaigns))}</p>
               </div>
-              <Chip tone="neutral">Operational observation</Chip>
+              <Chip tone="neutral">{translateText("Operational observation")}</Chip>
             </div>
             <div className="mt-3">
               <Bar value={pct(n0(ngo.withNoCampaigns))} tone="neutral" />
             </div>
             <p className="mt-2 text-xs text-gray-500">
-              {fmtPct(pct(n0(ngo.withNoCampaigns)))} of NGOs have not created a campaign. This is an observation and not
-              evidence of poor performance.
-            </p>
+              {formatDigits(fmtPct(pct(n0(ngo.withNoCampaigns))))} {translateText("of NGOs have not created a campaign. This is an observation and not evidence of poor performance.")}</p>
           </div>
         </div>
       </div>
@@ -1260,6 +1260,7 @@ function NgoSection({ ngo }: { ngo: NgoReadiness }) {
 /* -------------------------------------------------------------------------- */
 
 function VolunteerSection({ v }: { v: VolunteerEngagement }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const rate = v.attendanceRatePercent;
   const zero = isNum(rate) && rate === 0;
   const total = n0(v.totalRegistrations);
@@ -1267,37 +1268,37 @@ function VolunteerSection({ v }: { v: VolunteerEngagement }) {
 
   return (
     <section className="space-y-5">
-      <SectionTitle index="08" title="Volunteer & Event Engagement" subtitle="Event activity and volunteer participation" />
+      <SectionTitle index="08" title={translateText("Volunteer & Event Engagement")} subtitle={translateText("Event activity and volunteer participation")} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Panel className="flex flex-col items-center gap-4 p-6 text-center">
-          <Ring value={rate} tone={zero ? "neutral" : "good"} size="h-36 w-36" caption="attendance" />
+          <Ring value={rate} tone={zero ? "neutral" : "good"} size="h-36 w-36" caption={translateText("attendance")} />
           <div>
-            <p className="text-sm font-bold text-gray-900">Attendance rate</p>
+            <p className="text-sm font-bold text-gray-900">{translateText("Attendance rate")}</p>
             <p className="mt-1 text-xs text-gray-500">
               {zero
-                ? "No attendance recorded"
-                : `${fmtInt(v.attendedRegistrations)} of ${fmtInt(v.totalRegistrations)} registrations attended`}
+                ? translateText("No attendance recorded")
+                : translateText("{0} of {1} registrations attended", formatDigits(fmtInt(v.attendedRegistrations)), formatDigits(fmtInt(v.totalRegistrations)))}
             </p>
           </div>
         </Panel>
 
         <div className="grid grid-cols-2 gap-4 xl:col-span-2">
-          <MiniTile label="Active events" value={fmtInt(v.activeEvents)} tone="brand" />
+          <MiniTile label={translateText("Active events")} value={formatDigits(fmtInt(v.activeEvents))} tone="brand" />
           <MiniTile
-            label="Events with no registrations"
-            value={fmtInt(v.eventsWithNoRegistrations)}
+            label={translateText("Events with no registrations")}
+            value={formatDigits(fmtInt(v.eventsWithNoRegistrations))}
             tone={n0(v.eventsWithNoRegistrations) > 0 ? "warn" : "neutral"}
           />
-          <MiniTile label="Registrations · last 30 days" value={fmtInt(v.registrationsLast30Days)} />
-          <MiniTile label="Total registrations" value={fmtInt(v.totalRegistrations)} />
+          <MiniTile label={translateText("Registrations · last 30 days")} value={formatDigits(fmtInt(v.registrationsLast30Days))} />
+          <MiniTile label={translateText("Total registrations")} value={formatDigits(fmtInt(v.totalRegistrations))} />
           <MiniTile
-            label="Attended registrations"
-            value={fmtInt(v.attendedRegistrations)}
-            hint={zero ? "No attendance recorded" : undefined}
+            label={translateText("Attended registrations")}
+            value={formatDigits(fmtInt(v.attendedRegistrations))}
+            hint={zero ? translateText("No attendance recorded") : undefined}
           />
           <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Recent share of registrations</p>
-            <p className="mt-1.5 text-2xl font-bold tracking-tight text-gray-900">{fmtPct(recentShare)}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("Recent share of registrations")}</p>
+            <p className="mt-1.5 text-2xl font-bold tracking-tight text-gray-900">{formatDigits(fmtPct(recentShare))}</p>
             <div className="mt-2">
               <Bar value={recentShare} tone="brand" />
             </div>
@@ -1313,6 +1314,7 @@ function VolunteerSection({ v }: { v: VolunteerEngagement }) {
 /* -------------------------------------------------------------------------- */
 
 function LimitationsSection({ items }: { items: string[] }) {
+  const { t: translateText } = useSuperAdminLanguage();
   const [open, setOpen] = useState(false);
   return (
     <section>
@@ -1326,8 +1328,8 @@ function LimitationsSection({ items }: { items: string[] }) {
           <span className="flex items-center gap-3">
             <span className="text-sm font-bold tabular-nums text-red-600">09</span>
             <span>
-              <span className="block text-base font-bold text-gray-900">Metric Definitions & Limitations</span>
-              <span className="block text-sm text-gray-500">How to interpret the numbers on this page</span>
+              <span className="block text-base font-bold text-gray-900">{translateText("Metric Definitions & Limitations")}</span>
+              <span className="block text-sm text-gray-500">{translateText("How to interpret the numbers on this page")}</span>
             </span>
           </span>
           <FiChevronDown className={`h-5 w-5 shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -1335,7 +1337,7 @@ function LimitationsSection({ items }: { items: string[] }) {
         {open ? (
           <div className="border-t border-gray-100 p-5">
             {items.length === 0 ? (
-              <p className="text-sm text-gray-500">No additional notes were provided.</p>
+              <p className="text-sm text-gray-500">{translateText("No additional notes were provided.")}</p>
             ) : (
               <ul className="space-y-3">
                 {items.map((text, i) => (
@@ -1358,8 +1360,9 @@ function LimitationsSection({ items }: { items: string[] }) {
 /* -------------------------------------------------------------------------- */
 
 function LoadingState() {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
-    <div className="space-y-10" aria-busy="true" aria-label="Loading platform intelligence">
+    <div className="space-y-10" aria-busy="true" aria-label={translateText("Loading platform intelligence")}>
       <div className="space-y-5">
         <Skeleton className="h-7 w-64" />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
@@ -1389,13 +1392,14 @@ function LoadingState() {
 }
 
 function ErrorState({ onRetry, busy }: { onRetry: () => void; busy: boolean }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <Panel className="mx-auto max-w-lg p-10 text-center">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
         <FiAlertTriangle className="h-6 w-6" />
       </div>
-      <h2 className="mt-4 text-lg font-bold text-gray-900">Unable to load platform intelligence</h2>
-      <p className="mt-1 text-sm text-gray-500">Something went wrong while fetching the data. Please try again.</p>
+      <h2 className="mt-4 text-lg font-bold text-gray-900">{translateText("Unable to load platform intelligence")}</h2>
+      <p className="mt-1 text-sm text-gray-500">{translateText("Something went wrong while fetching the data. Please try again.")}</p>
       <button
         type="button"
         onClick={onRetry}
@@ -1403,8 +1407,7 @@ function ErrorState({ onRetry, busy }: { onRetry: () => void; busy: boolean }) {
         className="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
       >
         <FiRefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
-        Retry
-      </button>
+        {translateText("Retry")}</button>
     </Panel>
   );
 }
@@ -1414,6 +1417,7 @@ function ErrorState({ onRetry, busy }: { onRetry: () => void; busy: boolean }) {
 /* -------------------------------------------------------------------------- */
 
 export default function PlatformIntelligencePage() {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const [data, setData] = useState<PlatformData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -1453,18 +1457,16 @@ export default function PlatformIntelligencePage() {
       <header className="border-b border-gray-200 border-t-4 border-t-red-600 bg-white">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-5 px-4 py-7 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-600">YOYO Foundation · Super Admin</p>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Platform Intelligence</h1>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-600">{translateText("YOYO Foundation · Super Admin")}</p>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">{translateText("Platform Intelligence")}</h1>
             <p className="mt-2 text-sm text-gray-600 sm:text-base">
-              Executive overview of platform growth, fundraising performance, operational bottlenecks, and management
-              priorities.
-            </p>
+              {translateText("Executive overview of platform growth, fundraising performance, operational bottlenecks, and management priorities.")}</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Last refreshed</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">{translateText("Last refreshed")}</p>
               <p className="text-sm font-semibold text-gray-800">
-                {refreshing ? "Updating…" : fmtDateTime(data?.generatedAt)}
+                {refreshing ? translateText("Updating…") : formatDigits(fmtDateTime(data?.generatedAt))}
               </p>
             </div>
             <button
@@ -1474,8 +1476,7 @@ export default function PlatformIntelligencePage() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <FiRefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
-              Refresh
-            </button>
+              {translateText("Refresh")}</button>
           </div>
         </div>
       </header>
@@ -1489,15 +1490,14 @@ export default function PlatformIntelligencePage() {
           <>
             {error ? (
               <div className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
-                <span>Unable to refresh. Showing the last loaded data.</span>
+                <span>{translateText("Unable to refresh. Showing the last loaded data.")}</span>
                 <button
                   type="button"
                   onClick={() => void load(true)}
                   disabled={busy}
                   className="self-start font-semibold underline underline-offset-2 disabled:opacity-60"
                 >
-                  Retry
-                </button>
+                  {translateText("Retry")}</button>
               </div>
             ) : null}
 

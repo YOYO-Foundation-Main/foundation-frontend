@@ -1,5 +1,6 @@
 
 "use client";
+import { useSuperAdminLanguage } from "@/features/super-admin/i18n/locale";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -103,14 +104,15 @@ function CardTitle({
   title: string;
   subtitle?: string;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div className="flex items-start gap-3">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
         {icon}
       </div>
       <div>
-        <h2 className="text-base font-bold text-gray-900">{title}</h2>
-        {subtitle ? <p className="text-sm text-gray-500">{subtitle}</p> : null}
+        <h2 className="text-base font-bold text-gray-900">{translateText(title)}</h2>
+        {subtitle ? <p className="text-sm text-gray-500">{translateText(subtitle)}</p> : null}
       </div>
     </div>
   );
@@ -129,6 +131,7 @@ function StatCard({
   icon: ReactNode;
   accent?: boolean;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md">
       <div
@@ -137,7 +140,7 @@ function StatCard({
         }`}
       />
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{translateText(label)}</p>
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
             accent ? "bg-red-600 text-white" : "bg-red-50 text-red-600"
@@ -147,7 +150,7 @@ function StatCard({
         </div>
       </div>
       <p className="mt-4 break-words text-3xl font-extrabold tracking-tight text-gray-900">{value}</p>
-      {hint ? <p className="mt-1.5 text-xs text-gray-500">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-xs text-gray-500">{translateText(hint)}</p> : null}
     </div>
   );
 }
@@ -159,6 +162,7 @@ function Donut({
   namedPct: number;
   anonymousPct: number;
 }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const r = 52;
   const c = 2 * Math.PI * r;
   const named = clamp(namedPct);
@@ -190,8 +194,8 @@ function Donut({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-extrabold leading-none text-gray-900">{fmtPct(namedPct)}</span>
-        <span className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400">named</span>
+        <span className="text-3xl font-extrabold leading-none text-gray-900">{formatDigits(fmtPct(namedPct))}</span>
+        <span className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{translateText("named")}</span>
       </div>
     </div>
   );
@@ -210,17 +214,18 @@ function LegendRow({
   count: number | null | undefined;
   pct: number | null | undefined;
 }) {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3">
       <div className="flex items-center gap-3">
         <span className={`h-3 w-3 rounded-full ${swatch}`} />
         <span className="text-gray-500">{icon}</span>
         <div>
-          <p className="text-sm font-semibold text-gray-900">{label}</p>
-          <p className="text-xs text-gray-500">{fmtInt(count)} donations</p>
+          <p className="text-sm font-semibold text-gray-900">{translateText(label)}</p>
+          <p className="text-xs text-gray-500">{formatDigits(fmtInt(count))} {translateText("donations")}</p>
         </div>
       </div>
-      <p className="text-lg font-extrabold text-gray-900">{fmtPct(pct)}</p>
+      <p className="text-lg font-extrabold text-gray-900">{formatDigits(fmtPct(pct))}</p>
     </div>
   );
 }
@@ -230,6 +235,7 @@ function LegendRow({
 /* -------------------------------------------------------------------------- */
 
 export default function DonationAnalyticsPage() {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const [analytics, setAnalytics] = useState<DonationAnalytics | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -270,13 +276,11 @@ export default function DonationAnalyticsPage() {
       <div className="flex items-stretch gap-4">
         <div className="w-1 rounded-full bg-red-600" />
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-600">Super Admin · Finance</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-600">{translateText("Super Admin · Finance")}</p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
-            Donation Analytics
-          </h1>
+            {translateText("Donation Analytics")}</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Insights about donors, donations and contribution behaviour.
-          </p>
+            {translateText("Insights about donors, donations and contribution behaviour.")}</p>
         </div>
       </div>
       {/* <div className="flex items-center gap-4">
@@ -304,7 +308,7 @@ export default function DonationAnalyticsPage() {
   /* Loading */
   if (loading) {
     return (
-      <div className="mx-auto w-full max-w-7xl space-y-8 overflow-x-hidden" aria-busy="true" aria-label="Loading donation analytics">
+      <div className="mx-auto w-full max-w-7xl space-y-8 overflow-x-hidden" aria-busy="true" aria-label={translateText("Loading donation analytics")}>
         {header}
         <Skeleton className="h-60 rounded-3xl" />
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -330,16 +334,15 @@ export default function DonationAnalyticsPage() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
             <FiAlertTriangle className="h-6 w-6" />
           </div>
-          <h2 className="mt-4 text-lg font-bold text-gray-900">Unable to load donation analytics</h2>
-          <p className="mt-1 text-sm text-gray-500">Something went wrong while fetching the data. Please try again.</p>
+          <h2 className="mt-4 text-lg font-bold text-gray-900">{translateText("Unable to load donation analytics")}</h2>
+          <p className="mt-1 text-sm text-gray-500">{translateText("Something went wrong while fetching the data. Please try again.")}</p>
           <button
             type="button"
             onClick={() => void loadAnalytics(false)}
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700"
           >
             <FiRefreshCw className="h-4 w-4" />
-            Retry
-          </button>
+            {translateText("Retry")}</button>
         </Card>
       </div>
     );
@@ -365,15 +368,14 @@ export default function DonationAnalyticsPage() {
 
       {error ? (
         <div className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
-          <span>Unable to refresh. Showing the last loaded data.</span>
+          <span>{translateText("Unable to refresh. Showing the last loaded data.")}</span>
           <button
             type="button"
             onClick={() => void loadAnalytics(true)}
             disabled={busy}
             className="self-start font-semibold underline underline-offset-2 disabled:opacity-60"
           >
-            Retry
-          </button>
+            {translateText("Retry")}</button>
         </div>
       ) : null}
 
@@ -387,24 +389,23 @@ export default function DonationAnalyticsPage() {
           <div className="lg:col-span-3">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-red-600 ring-1 ring-red-100">
               <FiHeart className="h-3.5 w-3.5" />
-              Giving at a glance
-            </span>
+              {translateText("Giving at a glance")}</span>
             <p className="mt-5 text-5xl font-black tracking-tight text-gray-900 sm:text-6xl">
-              {fmtInt(a.totalDonations)}
+              {formatDigits(fmtInt(a.totalDonations))}
             </p>
-            <p className="mt-1 text-base font-medium text-gray-600">total donations received</p>
+            <p className="mt-1 text-base font-medium text-gray-600">{translateText("total donations received")}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <div className="rounded-xl bg-white px-4 py-3 ring-1 ring-red-100">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Donors</p>
-                <p className="text-xl font-extrabold text-gray-900">{fmtInt(a.totalDonors)}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("Donors")}</p>
+                <p className="text-xl font-extrabold text-gray-900">{formatDigits(fmtInt(a.totalDonors))}</p>
               </div>
               <div className="rounded-xl bg-white px-4 py-3 ring-1 ring-red-100">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Avg donation</p>
-                <p className="text-xl font-extrabold text-gray-900">{fmtINR(a.averageDonation)}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("Avg donation")}</p>
+                <p className="text-xl font-extrabold text-gray-900">{formatDigits(fmtINR(a.averageDonation))}</p>
               </div>
               <div className="rounded-xl bg-white px-4 py-3 ring-1 ring-red-100">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Donations / donor</p>
-                <p className="text-xl font-extrabold text-gray-900">{Number(num(a.averageDonationsPerDonor).toFixed(2))}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("Donations / donor")}</p>
+                <p className="text-xl font-extrabold text-gray-900">{formatDigits(Number(num(a.averageDonationsPerDonor).toFixed(2)))}</p>
               </div>
             </div>
           </div>
@@ -412,15 +413,12 @@ export default function DonationAnalyticsPage() {
           <div className="lg:col-span-2">
             <div className="h-full rounded-2xl bg-white p-5 shadow-sm ring-1 ring-red-100">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
-                Implied total value
-              </p>
+                {translateText("Implied total value")}</p>
               <p className="mt-1 break-words text-3xl font-extrabold tracking-tight text-red-600">
-                {fmtINR(impliedValue)}
+                {formatDigits(fmtINR(impliedValue))}
               </p>
               <p className="mt-2 text-xs text-gray-500">
-                Calculated as total donations × average donation. It is an approximation and not a figure supplied by the
-                API.
-              </p>
+                {translateText("Calculated as total donations × average donation. It is an approximation and not a figure supplied by the API.")}</p>
             </div>
           </div>
         </div>
@@ -429,28 +427,28 @@ export default function DonationAnalyticsPage() {
       {/* Stat cards */}
       <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Total donations"
-          value={fmtInt(a.totalDonations)}
-          hint="Recorded contributions"
+          label={translateText("Total donations")}
+          value={formatDigits(fmtInt(a.totalDonations))}
+          hint={translateText("Recorded contributions")}
           icon={<FiTrendingUp className="h-5 w-5" />}
           accent
         />
         <StatCard
-          label="Total donors"
-          value={fmtInt(a.totalDonors)}
-          hint={`${fmtInt(a.repeatDonors)} have given more than once`}
+          label={translateText("Total donors")}
+          value={formatDigits(fmtInt(a.totalDonors))}
+          hint={translateText("{0} have given more than once", formatDigits(fmtInt(a.repeatDonors)))}
           icon={<FiUsers className="h-5 w-5" />}
         />
         <StatCard
-          label="Average donation"
-          value={fmtINR(a.averageDonation)}
-          hint="Mean value per donation"
+          label={translateText("Average donation")}
+          value={formatDigits(fmtINR(a.averageDonation))}
+          hint={translateText("Mean value per donation")}
           icon={<FaRupeeSign className="h-4 w-4" />}
         />
         <StatCard
-          label="Largest donation"
-          value={fmtINR(a.largestDonation)}
-          hint="Single biggest contribution"
+          label={translateText("Largest donation")}
+          value={formatDigits(fmtINR(a.largestDonation))}
+          hint={translateText("Single biggest contribution")}
           icon={<FiAward className="h-5 w-5" />}
         />
       </section>
@@ -460,8 +458,8 @@ export default function DonationAnalyticsPage() {
         <Card className="p-6">
           <CardTitle
             icon={<FiBarChart2 className="h-5 w-5" />}
-            title="Donation Type"
-            subtitle="Named versus anonymous contributions"
+            title={translateText("Donation Type")}
+            subtitle={translateText("Named versus anonymous contributions")}
           />
           <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
             <Donut namedPct={num(a.namedPercentage)} anonymousPct={num(a.anonymousPercentage)} />
@@ -469,14 +467,14 @@ export default function DonationAnalyticsPage() {
               <LegendRow
                 swatch="bg-red-600"
                 icon={<FiUser className="h-4 w-4" />}
-                label="Named donations"
+                label={translateText("Named donations")}
                 count={a.namedDonations}
                 pct={a.namedPercentage}
               />
               <LegendRow
                 swatch="bg-gray-800"
                 icon={<FiEyeOff className="h-4 w-4" />}
-                label="Anonymous donations"
+                label={translateText("Anonymous donations")}
                 count={a.anonymousDonations}
                 pct={a.anonymousPercentage}
               />
@@ -487,30 +485,30 @@ export default function DonationAnalyticsPage() {
         <Card className="p-6">
           <CardTitle
             icon={<FiRepeat className="h-5 w-5" />}
-            title="Donor Behaviour"
-            subtitle="How loyal the donor base is"
+            title={translateText("Donor Behaviour")}
+            subtitle={translateText("How loyal the donor base is")}
           />
           <div className="mt-6 grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
               <div className="flex items-center gap-2 text-red-600">
                 <FiRepeat className="h-4 w-4" />
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Repeat donors</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("Repeat donors")}</p>
               </div>
-              <p className="mt-2 text-3xl font-extrabold text-gray-900">{fmtInt(a.repeatDonors)}</p>
+              <p className="mt-2 text-3xl font-extrabold text-gray-900">{formatDigits(fmtInt(a.repeatDonors))}</p>
             </div>
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
               <div className="flex items-center gap-2 text-gray-600">
                 <FiUserCheck className="h-4 w-4" />
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">One-time donors</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("One-time donors")}</p>
               </div>
-              <p className="mt-2 text-3xl font-extrabold text-gray-900">{fmtInt(a.oneTimeDonors)}</p>
+              <p className="mt-2 text-3xl font-extrabold text-gray-900">{formatDigits(fmtInt(a.oneTimeDonors))}</p>
             </div>
           </div>
 
           <div className="mt-6">
             <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-semibold text-gray-700">Donor loyalty split</span>
-              <span className="text-xs text-gray-500">{fmtInt(a.totalDonors)} donors</span>
+              <span className="font-semibold text-gray-700">{translateText("Donor loyalty split")}</span>
+              <span className="text-xs text-gray-500">{formatDigits(fmtInt(a.totalDonors))} {translateText("donors")}</span>
             </div>
             <div className="flex h-4 w-full overflow-hidden rounded-full bg-gray-100">
               <div className="bg-red-600" style={{ width: `${clamp(repeatRate)}%` }} />
@@ -519,25 +517,24 @@ export default function DonationAnalyticsPage() {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
               <span className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-red-600" />
-                Repeat {fmtPct(repeatRate)}
+                {translateText("Repeat")} {formatDigits(fmtPct(repeatRate))}
               </span>
               <span className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-gray-400" />
-                One-time {fmtPct(oneTimeRate)}
+                {translateText("One-time")} {formatDigits(fmtPct(oneTimeRate))}
               </span>
             </div>
             <p className="mt-2 text-[11px] text-gray-400">
-              Percentages are calculated from the donor counts above.
-            </p>
+              {translateText("Percentages are calculated from the donor counts above.")}</p>
           </div>
 
           <div className="mt-5 flex items-center justify-between rounded-xl border border-red-100 bg-red-50/50 px-4 py-3">
             <div className="flex items-center gap-2.5">
               <FiActivity className="h-4 w-4 text-red-600" />
-              <span className="text-sm font-medium text-gray-700">Avg donations per donor</span>
+              <span className="text-sm font-medium text-gray-700">{translateText("Avg donations per donor")}</span>
             </div>
             <span className="text-lg font-extrabold text-gray-900">
-              {Number(num(a.averageDonationsPerDonor).toFixed(2))}
+              {formatDigits(Number(num(a.averageDonationsPerDonor).toFixed(2)))}
             </span>
           </div>
         </Card>
@@ -548,8 +545,8 @@ export default function DonationAnalyticsPage() {
         <Card className="p-6">
           <CardTitle
             icon={<FaRupeeSign className="h-4 w-4" />}
-            title="Donation Range"
-            subtitle="From the smallest to the largest contribution"
+            title={translateText("Donation Range")}
+            subtitle={translateText("From the smallest to the largest contribution")}
           />
 
           <div className="mt-8 px-2">
@@ -562,26 +559,25 @@ export default function DonationAnalyticsPage() {
               </div>
             </div>
             <div className="mt-3 flex justify-between text-xs font-semibold uppercase tracking-wider text-gray-400">
-              <span>Smallest</span>
-              <span>Largest</span>
+              <span>{translateText("Smallest")}</span>
+              <span>{translateText("Largest")}</span>
             </div>
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Smallest donation</p>
-              <p className="mt-1 text-2xl font-extrabold text-gray-900">{fmtINR(a.smallestDonation)}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("Smallest donation")}</p>
+              <p className="mt-1 text-2xl font-extrabold text-gray-900">{formatDigits(fmtINR(a.smallestDonation))}</p>
             </div>
             <div className="rounded-xl border border-gray-900 bg-gray-900 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Average donation</p>
-              <p className="mt-1 text-2xl font-extrabold text-white">{fmtINR(a.averageDonation)}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">{translateText("Average donation")}</p>
+              <p className="mt-1 text-2xl font-extrabold text-white">{formatDigits(fmtINR(a.averageDonation))}</p>
               <p className="mt-1 text-[11px] text-gray-400">
-                Sits at {fmtPct(avgPos)} of the way from smallest to largest
-              </p>
+                {translateText("Sits at")} {formatDigits(fmtPct(avgPos))} {translateText("of the way from smallest to largest")}</p>
             </div>
             <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-red-600">Largest donation</p>
-              <p className="mt-1 text-2xl font-extrabold text-gray-900">{fmtINR(a.largestDonation)}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-red-600">{translateText("Largest donation")}</p>
+              <p className="mt-1 text-2xl font-extrabold text-gray-900">{formatDigits(fmtINR(a.largestDonation))}</p>
             </div>
           </div>
         </Card>

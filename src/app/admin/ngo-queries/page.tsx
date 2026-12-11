@@ -324,7 +324,9 @@ function TicketDrawer({
 
 /* ---------- page ---------- */
 
-export default function AdminSupportPage() {
+export default function AdminSupportPage()
+
+ {
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

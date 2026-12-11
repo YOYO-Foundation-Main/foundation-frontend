@@ -231,6 +231,7 @@
 
 
 "use client";
+import { useSuperAdminLanguage } from "@/features/super-admin/i18n/locale";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -317,9 +318,10 @@ function Avatar({ name, active }: { name: string; active: boolean }) {
 }
 
 function RoleBadge({ role }: { role: string | null | undefined }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <span className="inline-flex items-center rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-semibold text-gray-700">
-      {formatRole(role)}
+      {translateText(formatRole(role))}
     </span>
   );
 }
@@ -335,6 +337,7 @@ function StatusSwitch({
   onToggle: () => void;
   name: string;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div className="flex items-center gap-2.5">
       <button
@@ -355,7 +358,7 @@ function StatusSwitch({
         />
       </button>
       <span className={`text-xs font-semibold ${active ? "text-red-600" : "text-gray-400"}`}>
-        {active ? "Active" : "Inactive"}
+        {active ? translateText("Active") : translateText("Inactive")}
       </span>
     </div>
   );
@@ -372,12 +375,13 @@ function IconAction({
   children: React.ReactNode;
   danger?: boolean;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <button
       type="button"
       onClick={onClick}
-      title={label}
-      aria-label={label}
+      title={translateText(label)}
+      aria-label={translateText(label)}
       className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
         danger
           ? "border-red-100 bg-red-50 text-red-600 hover:border-red-600 hover:bg-red-600 hover:text-white"
@@ -394,8 +398,9 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
 }
 
 function LoadingRows() {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
-    <div className="divide-y divide-gray-100" aria-busy="true" aria-label="Loading admins">
+    <div className="divide-y divide-gray-100" aria-busy="true" aria-label={translateText("Loading admins")}>
       {Array.from({ length: 5 }).map((_, i) => (
         <div key={i} className="flex items-center gap-4 px-5 py-4">
           <SkeletonBlock className="h-11 w-11 rounded-xl" />
@@ -427,6 +432,7 @@ function ConfirmDelete({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !busy) onCancel();
@@ -440,7 +446,7 @@ function ConfirmDelete({
       className="fixed inset-0 z-50 flex items-end justify-center bg-gray-900/60 p-4 sm:items-center"
       role="dialog"
       aria-modal="true"
-      aria-label="Confirm delete"
+      aria-label={translateText("Confirm delete")}
       onClick={() => {
         if (!busy) onCancel();
       }}
@@ -452,11 +458,9 @@ function ConfirmDelete({
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
           <FiAlertTriangle className="h-6 w-6" />
         </div>
-        <h3 className="mt-4 text-lg font-bold text-gray-900">Delete this admin?</h3>
+        <h3 className="mt-4 text-lg font-bold text-gray-900">{translateText("Delete this admin?")}</h3>
         <p className="mt-1.5 text-sm text-gray-500">
-          <span className="font-semibold text-gray-800">{admin.name}</span> will immediately lose access to the admin
-          panel. This action cannot be undone.
-        </p>
+          <span className="font-semibold text-gray-800">{admin.name}</span> {translateText("will immediately lose access to the admin panel. This action cannot be undone.")}</p>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <button
             type="button"
@@ -464,8 +468,7 @@ function ConfirmDelete({
             disabled={busy}
             className="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50"
           >
-            Cancel
-          </button>
+            {translateText("Cancel")}</button>
           <button
             type="button"
             onClick={onConfirm}
@@ -473,7 +476,7 @@ function ConfirmDelete({
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
           >
             <FiTrash2 className="h-4 w-4" />
-            {busy ? "Deleting..." : "Delete"}
+            {busy ? translateText("Deleting...") : translateText("Delete")}
           </button>
         </div>
       </div>
@@ -486,6 +489,7 @@ function ConfirmDelete({
 /* -------------------------------------------------------------------------- */
 
 export default function AdminManagementPage() {
+  const { formatDigits, t: translateText } = useSuperAdminLanguage();
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -560,7 +564,7 @@ export default function AdminManagementPage() {
   const handleSaved = () => {
     setToast({
       type: "success",
-      message: mode === "create" ? "Admin created successfully" : "Admin updated successfully",
+      message: mode === "create" ? translateText("Admin created successfully") : translateText("Admin updated successfully"),
     });
     void fetchAdmins(true);
   };
@@ -578,7 +582,7 @@ export default function AdminManagementPage() {
     } catch (err) {
       console.error("Failed to update status:", err);
       setAdmins((list) => list.map((a) => (a.id === admin.id ? { ...a, isActive: !next } : a)));
-      setToast({ type: "error", message: errorMessage(err, "Could not update status") });
+      setToast({ type: "error", message: errorMessage(err, translateText("Could not update status")) });
     } finally {
       setBusyIds((ids) => ids.filter((id) => id !== admin.id));
     }
@@ -590,20 +594,20 @@ export default function AdminManagementPage() {
     try {
       await deleteAdmin(deleting.id);
       setAdmins((list) => list.filter((a) => a.id !== deleting.id));
-      setToast({ type: "success", message: "Admin deleted" });
+      setToast({ type: "success", message: translateText("Admin deleted") });
       setDeleting(null);
     } catch (err) {
       console.error("Failed to delete admin:", err);
-      setToast({ type: "error", message: errorMessage(err, "Could not delete admin") });
+      setToast({ type: "error", message: errorMessage(err, translateText("Could not delete admin")) });
     } finally {
       setDeleteBusy(false);
     }
   };
 
   const tabs: { key: StatusFilter; label: string; count: number }[] = [
-    { key: "all", label: "All", count: stats.total },
-    { key: "active", label: "Active", count: stats.active },
-    { key: "inactive", label: "Inactive", count: stats.inactive },
+    { key: "all", label: translateText("All"), count: stats.total },
+    { key: "active", label: translateText("Active"), count: stats.active },
+    { key: "inactive", label: translateText("Inactive"), count: stats.inactive },
   ];
 
   const hasData = admins.length > 0;
@@ -616,11 +620,10 @@ export default function AdminManagementPage() {
           <div className="flex items-stretch gap-4">
             <div className="w-1 rounded-full bg-red-600" />
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-600">Super Admin</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-red-600">{translateText("Super Admin")}</p>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
-                Admin Management
-              </h1>
-              <p className="mt-1 text-sm text-gray-500">Manage platform administrators and their access.</p>
+                {translateText("Admin Management")}</h1>
+              <p className="mt-1 text-sm text-gray-500">{translateText("Manage platform administrators and their access.")}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -628,8 +631,8 @@ export default function AdminManagementPage() {
               type="button"
               onClick={() => void fetchAdmins(true)}
               disabled={loading || refreshing}
-              title="Refresh"
-              aria-label="Refresh admins"
+              title={translateText("Refresh")}
+              aria-label={translateText("Refresh admins")}
               className="flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 transition-colors hover:border-red-200 hover:text-red-600 disabled:opacity-60"
             >
               <FiRefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
@@ -640,8 +643,7 @@ export default function AdminManagementPage() {
               className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 sm:flex-none"
             >
               <FiPlus className="h-4 w-4" />
-              Create Admin
-            </button>
+              {translateText("Create Admin")}</button>
           </div>
         </div>
 
@@ -652,8 +654,8 @@ export default function AdminManagementPage() {
               <FiUsers className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-2xl font-extrabold leading-none text-gray-900">{stats.total}</p>
-              <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Total</p>
+              <p className="text-2xl font-extrabold leading-none text-gray-900">{formatDigits(stats.total)}</p>
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("Total")}</p>
             </div>
           </div>
           <div className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
@@ -661,8 +663,8 @@ export default function AdminManagementPage() {
               <FiUserCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-2xl font-extrabold leading-none text-red-600">{stats.active}</p>
-              <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Active</p>
+              <p className="text-2xl font-extrabold leading-none text-red-600">{formatDigits(stats.active)}</p>
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("Active")}</p>
             </div>
           </div>
           <div className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
@@ -670,8 +672,8 @@ export default function AdminManagementPage() {
               <FiUserX className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-2xl font-extrabold leading-none text-gray-500">{stats.inactive}</p>
-              <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Inactive</p>
+              <p className="text-2xl font-extrabold leading-none text-gray-500">{formatDigits(stats.inactive)}</p>
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{translateText("Inactive")}</p>
             </div>
           </div>
         </div>
@@ -691,13 +693,13 @@ export default function AdminManagementPage() {
                       : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
                   }`}
                 >
-                  {t.label}
+                  {translateText(t.label)}
                   <span
                     className={`rounded-md px-1.5 py-0.5 text-xs ${
                       status === t.key ? "bg-red-600 text-white" : "bg-gray-100 text-gray-600"
                     }`}
                   >
-                    {t.count}
+                    {formatDigits(t.count)}
                   </span>
                 </button>
               ))}
@@ -708,7 +710,7 @@ export default function AdminManagementPage() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search name, email or mobile"
+                placeholder={translateText("Search name, email or mobile")}
                 className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-4 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100"
               />
             </div>
@@ -721,16 +723,15 @@ export default function AdminManagementPage() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
                 <FiAlertTriangle className="h-6 w-6" />
               </div>
-              <h2 className="mt-4 text-lg font-bold text-gray-900">Unable to load admins</h2>
-              <p className="mt-1 text-sm text-gray-500">Something went wrong. Please try again.</p>
+              <h2 className="mt-4 text-lg font-bold text-gray-900">{translateText("Unable to load admins")}</h2>
+              <p className="mt-1 text-sm text-gray-500">{translateText("Something went wrong. Please try again.")}</p>
               <button
                 type="button"
                 onClick={() => void fetchAdmins(false)}
                 className="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700"
               >
                 <FiRefreshCw className="h-4 w-4" />
-                Retry
-              </button>
+                {translateText("Retry")}</button>
             </div>
           ) : filtered.length === 0 ? (
             <div className="px-6 py-16 text-center">
@@ -738,10 +739,10 @@ export default function AdminManagementPage() {
                 <FiInbox className="h-6 w-6" />
               </div>
               <h2 className="mt-4 text-lg font-bold text-gray-900">
-                {hasData ? "No admins match your filters" : "No admins found"}
+                {hasData ? translateText("No admins match your filters") : translateText("No admins found")}
               </h2>
               <p className="mt-1 text-sm text-gray-500">
-                {hasData ? "Try a different search or status filter." : "Create your first administrator to get started."}
+                {hasData ? translateText("Try a different search or status filter.") : translateText("Create your first administrator to get started.")}
               </p>
               {!hasData ? (
                 <button
@@ -750,8 +751,7 @@ export default function AdminManagementPage() {
                   className="mt-5 inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700"
                 >
                   <FiPlus className="h-4 w-4" />
-                  Create Admin
-                </button>
+                  {translateText("Create Admin")}</button>
               ) : null}
             </div>
           ) : (
@@ -761,12 +761,12 @@ export default function AdminManagementPage() {
                 <table className="w-full min-w-[860px] text-sm">
                   <thead>
                     <tr className="border-b border-gray-200 bg-gray-50 text-left text-[11px] uppercase tracking-wider text-gray-500">
-                      <th className="px-5 py-3 font-semibold">Administrator</th>
-                      <th className="px-5 py-3 font-semibold">Mobile</th>
-                      <th className="px-5 py-3 font-semibold">Role</th>
-                      <th className="px-5 py-3 font-semibold">Status</th>
-                      <th className="px-5 py-3 font-semibold">Created</th>
-                      <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                      <th className="px-5 py-3 font-semibold">{translateText("Administrator")}</th>
+                      <th className="px-5 py-3 font-semibold">{translateText("Mobile")}</th>
+                      <th className="px-5 py-3 font-semibold">{translateText("Role")}</th>
+                      <th className="px-5 py-3 font-semibold">{translateText("Status")}</th>
+                      <th className="px-5 py-3 font-semibold">{translateText("Created")}</th>
+                      <th className="px-5 py-3 text-right font-semibold">{translateText("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
@@ -793,13 +793,13 @@ export default function AdminManagementPage() {
                             name={admin.name}
                           />
                         </td>
-                        <td className="whitespace-nowrap px-5 py-4 text-gray-600">{formatDate(admin.createdAt)}</td>
+                        <td className="whitespace-nowrap px-5 py-4 text-gray-600">{formatDigits(formatDate(admin.createdAt))}</td>
                         <td className="px-5 py-4">
                           <div className="flex justify-end gap-2">
-                            <IconAction label={`Edit ${admin.name}`} onClick={() => openEdit(admin)}>
+                            <IconAction label={translateText("Edit {0}", admin.name)} onClick={() => openEdit(admin)}>
                               <FiEdit2 className="h-4 w-4" />
                             </IconAction>
-                            <IconAction label={`Delete ${admin.name}`} onClick={() => setDeleting(admin)} danger>
+                            <IconAction label={translateText("Delete {0}", admin.name)} onClick={() => setDeleting(admin)} danger>
                               <FiTrash2 className="h-4 w-4" />
                             </IconAction>
                           </div>
@@ -825,10 +825,10 @@ export default function AdminManagementPage() {
                         </div>
                       </div>
                       <div className="flex shrink-0 gap-2">
-                        <IconAction label={`Edit ${admin.name}`} onClick={() => openEdit(admin)}>
+                        <IconAction label={translateText("Edit {0}", admin.name)} onClick={() => openEdit(admin)}>
                           <FiEdit2 className="h-4 w-4" />
                         </IconAction>
-                        <IconAction label={`Delete ${admin.name}`} onClick={() => setDeleting(admin)} danger>
+                        <IconAction label={translateText("Delete {0}", admin.name)} onClick={() => setDeleting(admin)} danger>
                           <FiTrash2 className="h-4 w-4" />
                         </IconAction>
                       </div>
@@ -844,7 +844,7 @@ export default function AdminManagementPage() {
                       </p>
                       <p className="flex items-center gap-2.5">
                         <FiCalendar className="h-4 w-4 shrink-0 text-red-500" />
-                        Created {formatDate(admin.createdAt)}
+                        {translateText("Created")} {formatDigits(formatDate(admin.createdAt))}
                       </p>
                     </div>
                     <div className="mt-4 rounded-xl bg-gray-50 px-3 py-2.5">
@@ -860,9 +860,8 @@ export default function AdminManagementPage() {
               </ul>
 
               <div className="border-t border-gray-100 bg-gray-50 px-5 py-3 text-xs text-gray-500">
-                Showing <span className="font-semibold text-gray-700">{filtered.length}</span> of{" "}
-                <span className="font-semibold text-gray-700">{admins.length}</span> administrators
-              </div>
+                {translateText("Showing")} <span className="font-semibold text-gray-700">{formatDigits(filtered.length)}</span> {translateText("of")}{" "}
+                <span className="font-semibold text-gray-700">{formatDigits(admins.length)}</span> {translateText("administrators")}</div>
             </>
           )}
         </div>

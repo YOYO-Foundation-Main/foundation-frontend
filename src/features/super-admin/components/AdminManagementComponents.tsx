@@ -1,3 +1,4 @@
+import { useSuperAdminLanguage } from "@/features/super-admin/i18n/locale";
 function initials(name: string) {
   return name
     .trim()
@@ -27,6 +28,7 @@ export function Avatar({ name, active }: { name: string; active: boolean }) {
 }
 
 export function StatusPill({ active }: { active: boolean }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -38,7 +40,7 @@ export function StatusPill({ active }: { active: boolean }) {
           active ? "bg-emerald-500" : "bg-gray-400"
         }`}
       />
-      {active ? "Active" : "Inactive"}
+      {active ? translateText("Active") : translateText("Inactive")}
     </span>
   );
 }
@@ -54,12 +56,13 @@ export function Switch({
   onChange: () => void;
   label: string;
 }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={label}
+      aria-label={translateText(label)}
       disabled={disabled}
       onClick={onChange}
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${

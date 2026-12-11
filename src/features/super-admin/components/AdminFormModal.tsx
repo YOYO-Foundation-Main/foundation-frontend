@@ -247,6 +247,7 @@
 
 
 "use client";
+import { useSuperAdminLanguage } from "@/features/super-admin/i18n/locale";
 
 import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, InputHTMLAttributes, ReactNode } from "react";
@@ -332,10 +333,11 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 function Field({ label, icon, error, right, id, ...rest }: FieldProps) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-600">
-        {label}
+        {translateText(label)}
       </label>
       <div
         className={`flex items-center gap-3 rounded-xl border bg-white px-3.5 transition-colors focus-within:ring-2 ${
@@ -355,7 +357,7 @@ function Field({ label, icon, error, right, id, ...rest }: FieldProps) {
       {error ? (
         <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600">
           <FiAlertCircle className="h-3.5 w-3.5 shrink-0" />
-          {error}
+          {translateText(error)}
         </p>
       ) : null}
     </div>
@@ -363,12 +365,13 @@ function Field({ label, icon, error, right, id, ...rest }: FieldProps) {
 }
 
 function SectionLabel({ index, title, hint }: { index: string; title: string; hint?: string }) {
+  const { t: translateText } = useSuperAdminLanguage();
   return (
     <div className="flex items-baseline gap-3">
       <span className="text-xs font-bold tabular-nums text-red-600">{index}</span>
       <div>
-        <h3 className="text-sm font-bold text-gray-900">{title}</h3>
-        {hint ? <p className="text-xs text-gray-500">{hint}</p> : null}
+        <h3 className="text-sm font-bold text-gray-900">{translateText(title)}</h3>
+        {hint ? <p className="text-xs text-gray-500">{translateText(hint)}</p> : null}
       </div>
     </div>
   );
@@ -381,6 +384,7 @@ export default function AdminFormModal({
   mode,
   admin,
 }: Props) {
+  const { t: translateText } = useSuperAdminLanguage();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [submitted, setSubmitted] = useState(false);
@@ -486,7 +490,7 @@ export default function AdminFormModal({
       onClick={toggle}
       tabIndex={-1}
       className="rounded-md p-1 text-gray-400 transition-colors hover:text-red-600"
-      aria-label={isVisible ? "Hide password" : "Show password"}
+      aria-label={isVisible ? translateText("Hide password") : translateText("Show password")}
     >
       {isVisible ? <FiEyeOff className="h-4 w-4" /> : <FiEye className="h-4 w-4" />}
     </button>
@@ -497,7 +501,7 @@ export default function AdminFormModal({
       className="fixed inset-0 z-50"
       role="dialog"
       aria-modal="true"
-      aria-label={isCreate ? "Create admin" : "Edit admin"}
+      aria-label={isCreate ? translateText("Create admin") : translateText("Edit admin")}
     >
       {/* Backdrop */}
       <div
@@ -524,10 +528,10 @@ export default function AdminFormModal({
               </div>
               <div>
                 <h2 className="text-xl font-extrabold tracking-tight text-gray-900">
-                  {isCreate ? "Create Admin" : "Edit Admin"}
+                  {isCreate ? translateText("Create Admin") : translateText("Edit Admin")}
                 </h2>
                 <p className="text-sm text-gray-500">
-                  {isCreate ? "Give a teammate access to the admin panel." : "Update this administrator's details."}
+                  {isCreate ? translateText("Give a teammate access to the admin panel.") : translateText("Update this administrator's details.")}
                 </p>
               </div>
             </div>
@@ -536,7 +540,7 @@ export default function AdminFormModal({
               onClick={onClose}
               disabled={loading}
               className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50"
-              aria-label="Close"
+              aria-label={translateText("Close")}
             >
               <FiX className="h-5 w-5" />
             </button>
@@ -553,13 +557,13 @@ export default function AdminFormModal({
           ) : null}
 
           <section className="space-y-5">
-            <SectionLabel index="01" title="Profile" hint="How this admin appears across the platform" />
+            <SectionLabel index="01" title={translateText("Profile")} hint={translateText("How this admin appears across the platform")} />
             <Field
               id="name"
-              name="name"
-              label="Full name"
+              name={translateText("name")}
+              label={translateText("Full name")}
               icon={<FiUser className="h-4 w-4" />}
-              placeholder="Enter admin name"
+              placeholder={translateText("Enter admin name")}
               value={form.name}
               onChange={handleChange}
               error={shown.name}
@@ -567,11 +571,11 @@ export default function AdminFormModal({
             />
             <Field
               id="email"
-              name="email"
+              name={translateText("email")}
               type="email"
-              label="Email address"
+              label={translateText("Email address")}
               icon={<FiMail className="h-4 w-4" />}
-              placeholder="Enter admin email"
+              placeholder={translateText("Enter admin email")}
               value={form.email}
               onChange={handleChange}
               error={shown.email}
@@ -579,9 +583,9 @@ export default function AdminFormModal({
             />
             <Field
               id="mobile"
-              name="mobile"
+              name={translateText("mobile")}
               type="tel"
-              label="Mobile number"
+              label={translateText("Mobile number")}
               icon={<FiPhone className="h-4 w-4" />}
               placeholder="+919876543210"
               value={form.mobile}
@@ -593,15 +597,15 @@ export default function AdminFormModal({
 
           {isCreate ? (
             <section className="space-y-5">
-              <SectionLabel index="02" title="Security" hint="Set the password this admin will sign in with" />
+              <SectionLabel index="02" title={translateText("Security")} hint={translateText("Set the password this admin will sign in with")} />
               <div>
                 <Field
                   id="password"
-                  name="password"
+                  name={translateText("password")}
                   type={showPassword ? "text" : "password"}
-                  label="Password"
+                  label={translateText("Password")}
                   icon={<FiLock className="h-4 w-4" />}
-                  placeholder="Enter password"
+                  placeholder={translateText("Enter password")}
                   value={form.password}
                   onChange={handleChange}
                   error={shown.password}
@@ -621,7 +625,7 @@ export default function AdminFormModal({
                       ))}
                     </div>
                     <p className="mt-1.5 text-xs text-gray-500">
-                      Strength: <span className="font-bold text-gray-800">{strengthLabels[score]}</span>
+                      {translateText("Strength:")} <span className="font-bold text-gray-800">{translateText(strengthLabels[score])}</span>
                     </p>
                   </div>
                 ) : null}
@@ -631,9 +635,9 @@ export default function AdminFormModal({
                   id="confirmPassword"
                   name="confirmPassword"
                   type={showConfirm ? "text" : "password"}
-                  label="Confirm password"
+                  label={translateText("Confirm password")}
                   icon={<FiLock className="h-4 w-4" />}
-                  placeholder="Re-enter password"
+                  placeholder={translateText("Re-enter password")}
                   value={form.confirmPassword}
                   onChange={handleChange}
                   error={shown.confirmPassword}
@@ -641,14 +645,14 @@ export default function AdminFormModal({
                   right={eyeButton(showConfirm, () => setShowConfirm((v) => !v))}
                 />
                 {passwordsMatch ? (
-                  <p className="mt-1.5 text-xs font-medium text-emerald-600">Passwords match</p>
+                  <p className="mt-1.5 text-xs font-medium text-emerald-600">{translateText("Passwords match")}</p>
                 ) : null}
               </div>
             </section>
           ) : (
             <section className="flex items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-sm text-gray-600">
               <FiLock className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
-              <span>Passwords can&apos;t be changed here. Only name, email and mobile are editable.</span>
+              <span>{translateText("Passwords can't be changed here. Only name, email and mobile are editable.")}</span>
             </section>
           )}
         </div>
@@ -661,8 +665,7 @@ export default function AdminFormModal({
             disabled={loading}
             className="rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50"
           >
-            Cancel
-          </button>
+            {translateText("Cancel")}</button>
           <button
             type="button"
             onClick={handleSubmit}
@@ -672,12 +675,11 @@ export default function AdminFormModal({
             {loading ? (
               <>
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                Saving...
-              </>
+                {translateText("Saving...")}</>
             ) : isCreate ? (
-              "Create Admin"
+              translateText("Create Admin")
             ) : (
-              "Update Admin"
+              translateText("Update Admin")
             )}
           </button>
         </div>

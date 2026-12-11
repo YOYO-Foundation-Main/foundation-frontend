@@ -1,7 +1,8 @@
 
 "use client";
+import { languages, SuperAdminLanguageProvider, useSuperAdminLanguage } from "@/features/super-admin/i18n/locale";
 import { useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Languages, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAdminStore } from "@/features/admin/store/admin.store";
@@ -97,11 +98,20 @@ const NAV = [
   },
 ];
 
-export default function SuperAdminLayout({
+export default function SuperAdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SuperAdminLanguageProvider>
+      <SuperAdminShell>{children}</SuperAdminShell>
+    </SuperAdminLanguageProvider>
+  );
+}
+
+function SuperAdminShell({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { language, changeLanguage, t: translateText } = useSuperAdminLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const { admin, logoutAdmin } = useAdminStore();
@@ -207,7 +217,7 @@ export default function SuperAdminLayout({
     (child) => child.href === pathname
   );
 
-  const pageTitle = activeChild?.label ?? activeNav?.label ?? "Super Admin";
+  const pageTitle = activeChild?.label ?? activeNav?.label ?? translateText("Super Admin");
 
   const sidebar = (
     <>
@@ -224,8 +234,7 @@ export default function SuperAdminLayout({
               YOYO Foundation
             </p>
             <p className="text-gray-500 text-xs leading-tight mt-0.5 tracking-widest uppercase">
-              Super Admin
-            </p>
+              {translateText("Super Admin")}</p>
           </div>
         </div>
 
@@ -234,11 +243,10 @@ export default function SuperAdminLayout({
 
         {/* Nav label */}
         <p className="px-5 pt-5 pb-2 text-[10px] font-semibold tracking-widest uppercase text-gray-600">
-          Navigation
-        </p>
+          {translateText("Navigation")}</p>
 
         {/* Nav links */}
-        <nav aria-label="Super Admin navigation" className="flex-1 px-3 space-y-0.5">
+        <nav aria-label={translateText("Super Admin navigation")} className="flex-1 px-3 space-y-0.5">
           {NAV.map((item) => {
             // -----------------------------
             // Parent with children
@@ -264,7 +272,7 @@ export default function SuperAdminLayout({
                     <item.icon size={17} />
 
                     <span className="flex-1 text-left">
-                      {item.label}
+                      {translateText(item.label)}
                     </span>
 
                     <FiChevronDown
@@ -290,7 +298,7 @@ export default function SuperAdminLayout({
                               : "text-gray-400 hover:bg-gray-800 hover:text-white"
                               }`}
                           >
-                            {child.label}
+                            {translateText(child.label)}
                           </Link>
                         );
                       })}
@@ -319,7 +327,7 @@ export default function SuperAdminLayout({
                 <item.icon size={17} />
 
                 <span className="truncate">
-                  {item.label}
+                  {translateText(item.label)}
                 </span>
 
                 {active && (
@@ -344,7 +352,7 @@ export default function SuperAdminLayout({
                 {admin.email}
               </p>
               <p className="text-red-400 text-[10px] mt-0.5 tracking-wide font-medium uppercase">
-                {admin.role?.replace("_", " ")}
+                {translateText(admin.role?.replace("_", " "))}
               </p>
             </div>
           </div>
@@ -353,7 +361,7 @@ export default function SuperAdminLayout({
   );
 
   return (
-    <div className="flex h-dvh min-w-0 overflow-hidden bg-gray-50">
+    <div lang={language} className="flex h-dvh min-w-0 overflow-hidden bg-gray-50">
       <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-gray-950 lg:flex">
         {sidebar}
       </aside>
@@ -361,7 +369,7 @@ export default function SuperAdminLayout({
       <dialog
         ref={navigationDialog}
         id="super-admin-navigation"
-        aria-label="Super Admin menu"
+        aria-label={translateText("Super Admin menu")}
         className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] overflow-y-auto bg-gray-950 backdrop:bg-black/50"
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
@@ -370,7 +378,7 @@ export default function SuperAdminLayout({
         <div className="relative flex min-h-full flex-col">
           <button
             type="button"
-            aria-label="Close navigation"
+            aria-label={translateText("Close navigation")}
             className="absolute right-2 top-3 grid size-11 place-items-center rounded-lg text-gray-300 hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-white"
             onClick={() => navigationDialog.current?.close()}
           >
@@ -385,7 +393,7 @@ export default function SuperAdminLayout({
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
-              aria-label="Open navigation"
+              aria-label={translateText("Open navigation")}
               aria-haspopup="dialog"
               aria-controls="super-admin-navigation"
               className="grid size-11 shrink-0 place-items-center rounded-lg text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-red-600 lg:hidden"
@@ -398,20 +406,34 @@ export default function SuperAdminLayout({
                 <activeNav.icon size={14} className="text-red-600" aria-hidden="true" />
               </span>
             )}
-            <span className="truncate text-sm font-bold text-gray-900 sm:text-base">{pageTitle}</span>
+            <span className="truncate text-sm font-bold text-gray-900 sm:text-base">{translateText(pageTitle)}</span>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center justify-end gap-3">
+          <div className="ml-auto flex shrink-0 items-center justify-end gap-2 sm:gap-3">
+            <label className="relative flex shrink-0 items-center">
+              <Languages className="pointer-events-none absolute left-2 size-4 text-red-700" aria-hidden="true" />
+              <select
+                aria-label={translateText("Language for Super Admin")}
+                value={language}
+                onChange={(event) => {
+                  const next = languages.find(({ id }) => id === event.target.value);
+                  if (next) changeLanguage(next.id);
+                }}
+                className="min-h-9 max-w-28 rounded-lg border border-gray-200 bg-white pl-7 pr-1 text-xs font-semibold text-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 sm:max-w-36 sm:pr-2"
+              >
+                {languages.map(({ id, name }) => <option key={id} value={id} lang={id}>{name}</option>)}
+              </select>
+            </label>
             <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 border border-red-100 px-3 py-1.5 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-              {admin.role?.replace("_", " ")}
+              {translateText(admin.role?.replace("_", " "))}
             </span>
 
             {/* Profile hover dropdown */}
             <div className="relative group">
               <button
                 type="button"
-                aria-label="Open admin profile menu"
+                aria-label={translateText("Open admin profile menu")}
                 className="w-9 h-9 rounded-full bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center ring-2 ring-transparent group-hover:ring-red-200 transition-all"
               >
                 <span className="text-white text-xs font-bold">{initials}</span>
@@ -425,7 +447,7 @@ export default function SuperAdminLayout({
                       {admin.email}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      {admin.role?.replace("_", " ")}
+                      {translateText(admin.role?.replace("_", " "))}
                     </p>
                   </div>
 
@@ -435,8 +457,7 @@ export default function SuperAdminLayout({
                     className="w-full flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
                   >
                     <FiLogOut size={16} />
-                    Sign out
-                  </button>
+                    {translateText("Sign out")}</button>
                 </div>
               </div>
             </div>
